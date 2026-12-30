@@ -23,6 +23,11 @@ node --test scripts/test-import-validation.mjs
 - 啟動時的字級／主題初始化不會覆寫損毀的主要資料。
 - 主要資料有效時優先於較舊備援資料。
 - 備援快照校驗、損毀資料拒絕及無效資料保留。
+- JSON 匯出前重新驗證完整 state，並確認驗證失敗時不產生匯出內容。
+- 備援 envelope version 2 與 schemaVersion 1 驗證。
+- version 1 舊備援快照讀取、復原後升級寫回 version 2。
+- 舊版備援升級寫入失敗時仍可復原，且保留舊快照供重試。
+- 未知備援版本及未知 schemaVersion 拒絕讀取。
 - 保存前建立上一份有效資料的備援快照。
 - 備援寫入失敗或主要資料寫入失敗時保留原主要資料。
 - 儲存配額錯誤的回傳結果。
@@ -36,6 +41,7 @@ node --test scripts/test-import-validation.mjs
 - 主要資料無效時，只有備援快照通過校驗及資料驗證才會復原。
 - 復原不會自動覆寫原本損毀的主要資料。
 - 備援校驗值用於偵測意外損毀，不是密碼學安全機制。
+- 備援快照目前使用 envelope version 2 / schemaVersion 1；version 1 為相容讀取格式，成功復原後會嘗試升級。
 
 ## 驗收原則
 
