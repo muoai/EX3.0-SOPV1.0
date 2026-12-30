@@ -29,6 +29,9 @@
 ## 文件
 
 - [專案結構](docs/PROJECT_STRUCTURE.md)
+- [產品基準紀錄](docs/PRODUCT_BASELINE.md)
+- [模組責任邊界](docs/MODULE_BOUNDARIES.md)
+- [資料格式與相容性](docs/DATA_FORMAT.md)
 - [開發與維護流程](docs/DEVELOPMENT.md)
 - [架構決策紀錄](docs/DECISIONS.md)
 - [發展路線圖](docs/ROADMAP.md)
@@ -37,6 +40,7 @@
 - [安全性政策](SECURITY.md)
 - [測試說明](tests/README.md)
 - [手動回歸驗收清單](tests/MANUAL_CHECKLIST.md)
+- [V1.0 產品基準測試](tests/BASELINE.md)
 
 ## 授權
 
