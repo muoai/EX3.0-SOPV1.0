@@ -1551,22 +1551,22 @@
       }, 2600);
     }
 
-    function setFontSize(size) {
+    function setFontSize(size, persist = true) {
       state.settings.fontSize = size;
       document.documentElement.style.setProperty('--base-font-size', size);
       document.querySelectorAll('[data-font]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-font') === size);
       });
-      saveState();
+      if (persist) saveState();
     }
 
-    function setTheme(theme) {
+    function setTheme(theme, persist = true) {
       state.settings.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === theme);
       });
-      saveState();
+      if (persist) saveState();
     }
 
     function switchTab(tab) {
@@ -2532,8 +2532,8 @@
     }
 
     loadState();
-    setFontSize(state.settings.fontSize || '16px');
-    setTheme(state.settings.theme || 'warm');
+    setFontSize(state.settings.fontSize || '16px', false);
+    setTheme(state.settings.theme || 'warm', false);
     renderFlow();
     renderKanban();
   </script>
