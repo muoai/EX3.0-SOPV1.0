@@ -12,17 +12,24 @@ permissions:
 
 jobs:
   repository-basics:
-    name: Check repository basics
+    name: Check repository and product baseline
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
       - name: Verify project documentation
         shell: bash
         run: |
           set -euo pipefail
-          for file in README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md docs/PROJECT_STRUCTURE.md docs/ROADMAP.md tests/README.md; do
+          for file in README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md docs/PROJECT_STRUCTURE.md docs/ROADMAP.md docs/DEVELOPMENT.md docs/DECISIONS.md docs/PRODUCT_BASELINE.md docs/MODULE_BOUNDARIES.md docs/DATA_FORMAT.md tests/README.md tests/MANUAL_CHECKLIST.md tests/BASELINE.md scripts/check-html.mjs; do
             test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
           done
-          echo "Required project documents are present."
+
+      - name: Validate product HTML baseline
+        run: node scripts/check-html.mjs
