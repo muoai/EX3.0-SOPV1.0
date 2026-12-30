@@ -20,22 +20,44 @@ function extractFunction(source, signature) {
   throw new Error('Unclosed function: ' + signature);
 }
 
-const validatorSource = extractFunction(html, 'function validateAndNormalizeState(input)');
-const sandbox = {
-  IMPORT_LIMITS: {
-    maxFileBytes: 2 * 1024 * 1024, maxSteps: 300, maxSidebarCards: 100,
-    maxTasks: 500, maxChecksPerGroup: 200, maxTotalChecks: 5000,
-    maxItemsPerCard: 100, maxTextLength: 2000, maxIdLength: 80
-  },
-  createDefaultState: () => ({
-    settings: {
-      title: 'Default title', subtitle: '', startLabel: 'Start', endLabel: 'End',
-      loopEnabled: false, loopText: '', principle: '', fontSize: '16px', theme: 'warm'
-    }
-  })
-};
-vm.runInNewContext(validatorSource + '\nglobalThis.validateAndNormalizeState = validateAndNormalizeState;', sandbox);
-const validate = sandbox.validateAndNormalizeState;
+const limitsSource = html.match(/const IMPORT_LIMITS = \{[\s\S]*?\n    \};/)?.[0];
+assert.ok(limitsSource, 'IMPORT_LIMITS declaration must exist');
+
+const sourceParts = [
+  limitsSource,
+  extractFunction(html, 'function createDefaultState()'),
+  extractFunction(html, 'function validateAndNormalizeState(input)'),
+  extractFunction(html, 'function escapeHtml(str)'),
+  extractFunction(html, 'function loadState()'),
+  extractFunction(html, 'function saveState()'),
+  `
+    const STORAGE_KEY = 'offline_eyecare_sop_builder_v1';
+    let state = createDefaultState();
+    globalThis.readState = () => state;
+    globalThis.replaceState = value => { state = value; };
+  `
+];
+
+function createHarness(storageOverrides = {}) {
+  const storage = {
+    value: null,
+    shouldThrow: false,
+    getItem() { return this.value; },
+    setItem(key, value) {
+      if (this.shouldThrow) throw new Error('QuotaExceededError');
+      this.value = value;
+    },
+    ...storageOverrides
+  };
+  const context = vm.createContext({ localStorage: storage });
+  vm.runInContext(sourceParts.join('\n') + `
+    globalThis.validate = validateAndNormalizeState;
+    globalThis.escape = escapeHtml;
+    globalThis.load = loadState;
+    globalThis.save = saveState;
+  `, context);
+  return { context, storage };
+}
 
 const validLegacy = () => ({
   settings: { title: '現場 SOP', theme: 'warm', fontSize: '19px' },
@@ -45,29 +67,42 @@ const validLegacy = () => ({
   }]
 });
 
+test('the product default data passes its own import validator', () => {
+  const { context } = createHarness();
+  const defaults = vm.runInContext('createDefaultState()', context);
+  const result = context.validate(defaults);
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.state.steps.length, defaults.steps.length);
+  assert.equal(result.state.sidebarCards.length, defaults.sidebarCards.length);
+  assert.equal(result.state.tasks.length, defaults.tasks.length);
+});
+
 test('accepts valid legacy backups and supplies optional defaults', () => {
-  const result = validate(validLegacy());
+  const { context } = createHarness();
+  const result = context.validate(validLegacy());
   assert.equal(result.ok, true);
-  const normalized = JSON.parse(JSON.stringify(result.state));
-  assert.equal(normalized.sidebarCards.length, 0);
-  assert.equal(normalized.tasks.length, 0);
-  assert.equal(normalized.steps[0].checks[1].done, false);
-  assert.equal(normalized.settings.startLabel, 'Start');
+  assert.equal(result.state.sidebarCards.length, 0);
+  assert.equal(result.state.tasks.length, 0);
+  assert.equal(result.state.steps[0].checks[1].done, false);
+  assert.equal(result.state.settings.startLabel, '開始作業：接收工單與備料');
 });
 
 test('rejects executable-looking or malformed IDs', () => {
+  const { context } = createHarness();
   const input = validLegacy();
   input.steps[0].id = "step-1' onclick='alert(1)";
-  assert.equal(validate(input).ok, false);
+  assert.equal(context.validate(input).ok, false);
 });
 
 test('rejects duplicate IDs across collections', () => {
+  const { context } = createHarness();
   const input = validLegacy();
   input.sidebarCards = [{ id: 'step-1', title: '卡片', color: 'amber', items: [] }];
-  assert.equal(validate(input).ok, false);
+  assert.equal(context.validate(input).ok, false);
 });
 
 test('rejects unsupported color, icon, theme, font size and task status', () => {
+  const { context } = createHarness();
   for (const mutate of [
     x => { x.steps[0].color = 'url(javascript:alert(1))'; },
     x => { x.steps[0].icon = '<svg onload=alert(1)>'; },
@@ -77,33 +112,87 @@ test('rejects unsupported color, icon, theme, font size and task status', () => 
   ]) {
     const input = validLegacy();
     mutate(input);
-    assert.equal(validate(input).ok, false);
+    assert.equal(context.validate(input).ok, false);
   }
 });
 
-test('rejects malformed nested checks and non-boolean completion values', () => {
-  const input = validLegacy();
-  input.steps[0].checks[0].done = 'yes';
-  assert.equal(validate(input).ok, false);
+test('rejects malformed task, card and nested checklist fields', () => {
+  const { context } = createHarness();
+  const badTask = validLegacy();
+  badTask.tasks = [{ id: 'task-1', code: 'WO-1', owner: '', status: '待處理', note: '', checks: 'bad' }];
+  assert.equal(context.validate(badTask).ok, false);
+
+  const badCard = validLegacy();
+  badCard.sidebarCards = [{ id: 'card-1', title: '注意事項', color: 'blue', items: [null] }];
+  assert.equal(context.validate(badCard).ok, false);
+
+  const badCheck = validLegacy();
+  badCheck.steps[0].checks[0].done = 'yes';
+  assert.equal(context.validate(badCheck).ok, false);
 });
 
 test('rejects duplicate IDs, oversized collections and overlong text', () => {
+  const { context } = createHarness();
   const duplicate = validLegacy();
   duplicate.steps.push({ ...duplicate.steps[0] });
-  assert.equal(validate(duplicate).ok, false);
+  assert.equal(context.validate(duplicate).ok, false);
 
   const tooMany = validLegacy();
   tooMany.steps = Array.from({ length: 301 }, (_, i) => ({
     id: 's' + i, title: '步驟', subtitle: '', color: 'blue', icon: 'clipboard', checks: []
   }));
-  assert.equal(validate(tooMany).ok, false);
+  assert.equal(context.validate(tooMany).ok, false);
 
   const tooLong = validLegacy();
   tooLong.steps[0].title = 'x'.repeat(201);
-  assert.equal(validate(tooLong).ok, false);
+  assert.equal(context.validate(tooLong).ok, false);
 });
 
-test('rejects malformed top-level structures', () => {
-  assert.equal(validate({ settings: {}, steps: 'not-array' }).ok, false);
-  assert.equal(validate({ settings: [], steps: [] }).ok, false);
+test('rejects malformed top-level structures and invalid settings types', () => {
+  const { context } = createHarness();
+  assert.equal(context.validate({ settings: {}, steps: 'not-array' }).ok, false);
+  assert.equal(context.validate({ settings: [], steps: [] }).ok, false);
+  const invalidLoop = validLegacy();
+  invalidLoop.settings.loopEnabled = 'true';
+  assert.equal(context.validate(invalidLoop).ok, false);
+});
+
+test('HTML escaping keeps imported text inert', () => {
+  const { context } = createHarness();
+  assert.equal(
+    context.escape('<img src=x onerror="alert(1)"> & \'test\''),
+    '&lt;img src=x onerror=&quot;alert(1)&quot;&gt; &amp; &#39;test&#39;'
+  );
+});
+
+test('loadState accepts valid saved data and normalizes old optional fields', () => {
+  const { context, storage } = createHarness();
+  storage.value = JSON.stringify(validLegacy());
+  context.load();
+  const loaded = context.readState();
+  assert.equal(loaded.steps[0].title, '首件確認');
+  assert.deepEqual(Array.from(loaded.tasks), []);
+  assert.deepEqual(Array.from(loaded.sidebarCards), []);
+});
+
+test('loadState preserves defaults and does not overwrite corrupted stored data', () => {
+  const { context, storage } = createHarness();
+  storage.value = '{truncated-json';
+  context.load();
+  assert.equal(context.readState().steps.length > 0, true);
+  assert.equal(storage.value, '{truncated-json');
+
+  storage.value = JSON.stringify({ settings: {}, steps: [{ id: 'bad id' }] });
+  context.load();
+  assert.equal(context.readState().steps[0].id, 'step-1');
+  assert.equal(storage.value, JSON.stringify({ settings: {}, steps: [{ id: 'bad id' }] }));
+});
+
+test('saveState returns true on success and false on storage quota errors', () => {
+  const { context, storage } = createHarness();
+  assert.equal(context.save(), true);
+  assert.equal(JSON.parse(storage.value).steps.length, context.readState().steps.length);
+
+  storage.shouldThrow = true;
+  assert.equal(context.save(), false);
 });
