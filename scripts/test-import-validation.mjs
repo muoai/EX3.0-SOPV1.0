@@ -49,9 +49,10 @@ function createHarness(storageOverrides = {}) {
     recovery: null,
     shouldThrow: false,
     throwOnRecovery: false,
+    throwOnPrimary: false,
     getItem(key) { return key === RECOVERY_STORAGE_KEY ? this.recovery : this.value; },
     setItem(key, value) {
-      if (this.shouldThrow || (key === RECOVERY_STORAGE_KEY && this.throwOnRecovery)) {
+      if (this.shouldThrow || (key === RECOVERY_STORAGE_KEY && this.throwOnRecovery) || (key !== RECOVERY_STORAGE_KEY && this.throwOnPrimary)) {
         throw new Error('QuotaExceededError');
       }
       if (key === RECOVERY_STORAGE_KEY) this.recovery = value;
@@ -252,6 +253,41 @@ test('saveState snapshots the last valid primary state before replacing it', () 
   assert.equal(recovered.ok, true);
   assert.equal(recovered.state.steps[0].title, '首件確認');
   assert.equal(JSON.parse(storage.value).steps[0].title, '工單與料號核對');
+});
+
+test('loadState prefers a valid primary record over an older recovery snapshot', () => {
+  const { context, storage } = createHarness();
+  const current = validLegacy();
+  current.steps[0].title = '目前主要資料';
+  storage.value = JSON.stringify(current);
+  storage.recovery = context.makeSnapshot(validLegacy(), 1700000000000);
+
+  const result = context.load();
+  assert.equal(result.source, 'primary');
+  assert.equal(context.readState().steps[0].title, '目前主要資料');
+});
+
+test('loadState keeps defaults when both primary and recovery data are invalid', () => {
+  const { context, storage } = createHarness();
+  storage.value = '{bad-primary';
+  storage.recovery = '{bad-recovery';
+
+  const result = context.load();
+  assert.equal(result.source, 'default');
+  assert.equal(context.readState().steps[0].id, 'step-1');
+  assert.equal(storage.value, '{bad-primary');
+  assert.equal(storage.recovery, '{bad-recovery');
+});
+
+test('saveState keeps the existing primary record when the main write fails', () => {
+  const { context, storage } = createHarness();
+  const previous = JSON.stringify(validLegacy());
+  storage.value = previous;
+  storage.throwOnPrimary = true;
+
+  assert.equal(context.save(), false);
+  assert.equal(storage.value, previous);
+  assert.equal(context.readSnapshot(storage.recovery).ok, true);
 });
 
 test('saveState does not replace primary data when recovery snapshot write fails', () => {
