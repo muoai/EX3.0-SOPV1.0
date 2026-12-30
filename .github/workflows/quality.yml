@@ -1,0 +1,28 @@
+name: Repository quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-basics:
+    name: Check repository basics
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify project documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md docs/PROJECT_STRUCTURE.md docs/ROADMAP.md tests/README.md; do
+            test -s "$file" || { echo "Missing or empty: $file"; exit 1; }
+          done
+          echo "Required project documents are present."
