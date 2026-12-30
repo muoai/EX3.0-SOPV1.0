@@ -27,6 +27,7 @@ const sourceParts = [
   limitsSource,
   extractFunction(html, 'function createDefaultState()'),
   extractFunction(html, 'function validateAndNormalizeState(input)'),
+  extractFunction(html, 'function parseAndValidateImport(rawText, fileSize)'),
   extractFunction(html, 'function escapeHtml(str)'),
   extractFunction(html, 'function loadState()'),
   extractFunction(html, 'function saveState()'),
@@ -155,6 +156,22 @@ test('rejects malformed top-level structures and invalid settings types', () => 
   const invalidLoop = validLegacy();
   invalidLoop.settings.loopEnabled = 'true';
   assert.equal(context.validate(invalidLoop).ok, false);
+});
+
+test('JSON import parser rejects oversized files and invalid byte sizes', () => {
+  const { context } = createHarness();
+  const validText = JSON.stringify(validLegacy());
+  assert.equal(context.parseAndValidateImport(validText, 2 * 1024 * 1024 + 1).ok, false);
+  assert.equal(context.parseAndValidateImport(validText, -1).ok, false);
+  assert.equal(context.parseAndValidateImport(validText, Number.NaN).ok, false);
+  assert.equal(context.parseAndValidateImport(validText, validText.length).ok, true);
+});
+
+test('JSON import parser rejects malformed JSON and invalid state without throwing', () => {
+  const { context } = createHarness();
+  assert.equal(context.parseAndValidateImport('{truncated', 10).ok, false);
+  assert.equal(context.parseAndValidateImport('null', 4).ok, false);
+  assert.equal(context.parseAndValidateImport(JSON.stringify(validLegacy()), 10000).ok, true);
 });
 
 test('HTML escaping keeps imported text inert', () => {
