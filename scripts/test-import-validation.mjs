@@ -296,6 +296,7 @@ test('loadState keeps defaults when both primary and recovery data are invalid',
 
   const result = context.load();
   assert.equal(result.source, 'default');
+  assert.equal(result.invalidPrimary, true);
   assert.equal(context.readState().steps[0].id, 'step-1');
   assert.equal(storage.value, '{bad-primary');
   assert.equal(storage.recovery, '{bad-recovery');
