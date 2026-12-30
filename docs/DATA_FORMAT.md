@@ -23,17 +23,23 @@ JSON 匯出內容以 state 物件為主，供備份及還原使用。
 
 ## 相容性規則
 
-- 保留既有欄位名稱與語意。
-- 新增欄位應提供合理預設值。
-- 不認識的舊資料不得直接破壞或清空。
-- 匯入資料應先完整驗證，再一次套用。
-- 匯入失敗時，保留目前 state 與 localStorage 原值。
-- 若未來需要資料遷移，應建立明確的 schema version 與逐版 migration。
+- 保留既有欄位名稱與語意及原 localStorage key。
+- 舊版資料缺少 `sidebarCards`、`tasks` 或部分設定欄位時，使用安全預設值補齊。
+- 不接受錯誤型別、無效列舉、重複／不安全 ID 或超出限制的資料。
+- 匯入資料先完整驗證及正規化，再嘗試寫入 localStorage。
+- 只有儲存成功才更新目前畫面；驗證或儲存失敗時保留原 state。
+- localStorage 讀取資料損毀時回到預設 state，不自動覆寫原始儲存內容。
+- 目前匯入上限 2 MB；步驟 300、側邊卡片 100、任務 500、單組核對項目 200、核對項目總數 5000。
+- 文字欄位依用途設長度限制；ID 限定英數字、底線及連字號。
+- 若未來需要正式資料遷移，應建立明確的 schema version 與逐版 migration。
+
+## 驗證測試
+
+- 自動化：`node --test scripts/test-import-validation.mjs`
+- 瀏覽器手動驗收：[JSON 匯入安全測試](../tests/IMPORT_SECURITY.md)
 
 ## 後續改善項目
 
-- [ ] 定義正式 JSON Schema。
-- [ ] 加入資料大小與欄位長度限制。
-- [ ] 驗證陣列元素、ID 唯一性與狀態列舉。
-- [ ] 加入匯入失敗與儲存失敗測試。
-- [ ] 規劃 schema version 與 migration。
+- [ ] 定義正式 JSON Schema 與 schema version。
+- [ ] 加入瀏覽器端匯入／儲存失敗的自動化情境測試。
+- [ ] 規劃 schema migration。
