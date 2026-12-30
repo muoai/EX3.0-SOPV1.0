@@ -1,5 +1,7 @@
 name: Repository quality
 
+# Includes Node.js data persistence and recovery regression tests.
+
 on:
   push:
     branches: [main]
