@@ -1522,15 +1522,16 @@
       try {
         const previousRaw = localStorage.getItem(STORAGE_KEY);
         if (previousRaw) {
+          let previousValidation = { ok: false };
           try {
-            const previousValidation = validateAndNormalizeState(JSON.parse(previousRaw));
-            if (previousValidation.ok) {
-              const snapshot = createRecoverySnapshot(previousValidation.state);
-              // 先確保上一份有效資料已備援，再覆寫主要資料。
-              localStorage.setItem(RECOVERY_STORAGE_KEY, snapshot);
-            }
+            previousValidation = validateAndNormalizeState(JSON.parse(previousRaw));
           } catch (backupError) {
             // 既有資料無法驗證時，不將它當成可用備份。
+          }
+          if (previousValidation.ok) {
+            const snapshot = createRecoverySnapshot(previousValidation.state);
+            // 備援寫入失敗時中止本次保存，不覆寫主要資料。
+            localStorage.setItem(RECOVERY_STORAGE_KEY, snapshot);
           }
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
