@@ -1450,20 +1450,89 @@
       }
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        const result = validateAndNormalizeState(parsed);
-        if (result.ok) state = result.state;
-      } catch (e) {
-        // 保留預設資料；不覆寫可能可供人工救援的原始儲存內容。
+    const RECOVERY_STORAGE_KEY = STORAGE_KEY + '__recovery';
+
+    function recoveryChecksum(value) {
+      let hash = 2166136261;
+      for (let i = 0; i < value.length; i++) {
+        hash ^= value.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
       }
+      return (hash >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function createRecoverySnapshot(value, timestamp = Date.now()) {
+      const payload = JSON.stringify(value);
+      return JSON.stringify({
+        version: 1,
+        savedAt: timestamp,
+        payload,
+        checksum: recoveryChecksum(payload)
+      });
+    }
+
+    function parseRecoverySnapshot(raw) {
+      try {
+        if (typeof raw !== 'string') return { ok: false, error: '備援資料不存在' };
+        const snapshot = JSON.parse(raw);
+        if (!snapshot || snapshot.version !== 1 ||
+            !Number.isFinite(snapshot.savedAt) ||
+            typeof snapshot.payload !== 'string' ||
+            typeof snapshot.checksum !== 'string' ||
+            recoveryChecksum(snapshot.payload) !== snapshot.checksum) {
+          return { ok: false, error: '備援資料完整性檢查失敗' };
+        }
+        const validation = validateAndNormalizeState(JSON.parse(snapshot.payload));
+        if (!validation.ok) return { ok: false, error: validation.error };
+        return { ok: true, state: validation.state, savedAt: snapshot.savedAt };
+      } catch (error) {
+        return { ok: false, error: '備援資料格式錯誤' };
+      }
+    }
+
+    function loadState() {
+      let primaryRaw = null;
+      try {
+        primaryRaw = localStorage.getItem(STORAGE_KEY);
+        if (primaryRaw) {
+          const primaryValidation = validateAndNormalizeState(JSON.parse(primaryRaw));
+          if (primaryValidation.ok) {
+            state = primaryValidation.state;
+            return { source: 'primary', recovered: false };
+          }
+        }
+      } catch (e) {
+        // 主要資料無法讀取時，繼續嘗試備援資料。
+      }
+
+      try {
+        const recoveryRaw = localStorage.getItem(RECOVERY_STORAGE_KEY);
+        const recovery = parseRecoverySnapshot(recoveryRaw);
+        if (recovery.ok) {
+          state = recovery.state;
+          return { source: 'recovery', recovered: true, savedAt: recovery.savedAt };
+        }
+      } catch (e) {
+        // 保留預設資料；不覆寫任何可能可供救援的原始內容。
+      }
+      return { source: 'default', recovered: false };
     }
 
     function saveState() {
       try {
+        const previousRaw = localStorage.getItem(STORAGE_KEY);
+        if (previousRaw) {
+          try {
+            const previousValidation = validateAndNormalizeState(JSON.parse(previousRaw));
+            if (previousValidation.ok) {
+              const snapshot = createRecoverySnapshot(previousValidation.state);
+              // 先確保上一份有效資料已備援，再覆寫主要資料。
+              localStorage.setItem(RECOVERY_STORAGE_KEY, snapshot);
+            }
+          } catch (backupError) {
+            // 既有資料無法驗證時，不將它當成可用備份。
+          }
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         return true;
       } catch (e) {
