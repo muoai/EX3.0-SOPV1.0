@@ -1433,6 +1433,23 @@
       };
     }
 
+    function parseAndValidateImport(rawText, fileSize) {
+      if (!Number.isFinite(fileSize) || fileSize < 0) {
+        return { ok: false, error: '檔案大小資訊無效' };
+      }
+      if (fileSize > IMPORT_LIMITS.maxFileBytes) {
+        return { ok: false, error: 'JSON 檔案不可超過 2 MB' };
+      }
+      if (typeof rawText !== 'string') {
+        return { ok: false, error: '檔案內容格式錯誤' };
+      }
+      try {
+        return validateAndNormalizeState(JSON.parse(rawText));
+      } catch (error) {
+        return { ok: false, error: 'JSON 格式錯誤或內容不完整' };
+      }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2067,8 +2084,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          const validation = validateAndNormalizeState(parsed);
+          const validation = parseAndValidateImport(reader.result, file.size);
           if (!validation.ok) {
             showToast('匯入失敗：' + validation.error);
             return;
