@@ -34,6 +34,8 @@ const sourceParts = [
   extractFunction(html, 'function escapeHtml(str)'),
   extractFunction(html, 'function loadState()'),
   extractFunction(html, 'function saveState()'),
+  extractFunction(html, 'function setFontSize(size, persist = true)'),
+  extractFunction(html, 'function setTheme(theme, persist = true)'),
   `
     const STORAGE_KEY = 'offline_eyecare_sop_builder_v1';
     const RECOVERY_STORAGE_KEY = STORAGE_KEY + '__recovery';
@@ -60,7 +62,11 @@ function createHarness(storageOverrides = {}) {
     },
     ...storageOverrides
   };
-  const context = vm.createContext({ localStorage: storage });
+  const document = {
+    documentElement: { style: { setProperty() {} }, setAttribute() {} },
+    querySelectorAll() { return []; }
+  };
+  const context = vm.createContext({ localStorage: storage, document });
   vm.runInContext(sourceParts.join('\n') + `
     globalThis.validate = validateAndNormalizeState;
     globalThis.escape = escapeHtml;
@@ -68,6 +74,8 @@ function createHarness(storageOverrides = {}) {
     globalThis.save = saveState;
     globalThis.makeSnapshot = createRecoverySnapshot;
     globalThis.readSnapshot = parseRecoverySnapshot;
+    globalThis.setFont = setFontSize;
+    globalThis.setThemeValue = setTheme;
   `, context);
   return { context, storage };
 }
@@ -265,6 +273,20 @@ test('loadState prefers a valid primary record over an older recovery snapshot',
   const result = context.load();
   assert.equal(result.source, 'primary');
   assert.equal(context.readState().steps[0].title, '目前主要資料');
+});
+
+test('startup settings initialization does not overwrite damaged primary data after recovery', () => {
+  const { context, storage } = createHarness();
+  storage.value = '{damaged-primary';
+  storage.recovery = context.makeSnapshot(validLegacy(), 1700000000000);
+
+  const loaded = context.load();
+  assert.equal(loaded.source, 'recovery');
+  context.setFont(context.readState().settings.fontSize, false);
+  context.setThemeValue(context.readState().settings.theme, false);
+
+  assert.equal(storage.value, '{damaged-primary');
+  assert.equal(context.readState().steps[0].title, '首件確認');
 });
 
 test('loadState keeps defaults when both primary and recovery data are invalid', () => {
