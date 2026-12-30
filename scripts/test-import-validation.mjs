@@ -28,11 +28,15 @@ const sourceParts = [
   extractFunction(html, 'function createDefaultState()'),
   extractFunction(html, 'function validateAndNormalizeState(input)'),
   extractFunction(html, 'function parseAndValidateImport(rawText, fileSize)'),
+  extractFunction(html, 'function recoveryChecksum(value)'),
+  extractFunction(html, 'function createRecoverySnapshot(value, timestamp = Date.now())'),
+  extractFunction(html, 'function parseRecoverySnapshot(raw)'),
   extractFunction(html, 'function escapeHtml(str)'),
   extractFunction(html, 'function loadState()'),
   extractFunction(html, 'function saveState()'),
   `
     const STORAGE_KEY = 'offline_eyecare_sop_builder_v1';
+    const RECOVERY_STORAGE_KEY = STORAGE_KEY + '__recovery';
     let state = createDefaultState();
     globalThis.readState = () => state;
     globalThis.replaceState = value => { state = value; };
@@ -42,11 +46,16 @@ const sourceParts = [
 function createHarness(storageOverrides = {}) {
   const storage = {
     value: null,
+    recovery: null,
     shouldThrow: false,
-    getItem() { return this.value; },
+    throwOnRecovery: false,
+    getItem(key) { return key === RECOVERY_STORAGE_KEY ? this.recovery : this.value; },
     setItem(key, value) {
-      if (this.shouldThrow) throw new Error('QuotaExceededError');
-      this.value = value;
+      if (this.shouldThrow || (key === RECOVERY_STORAGE_KEY && this.throwOnRecovery)) {
+        throw new Error('QuotaExceededError');
+      }
+      if (key === RECOVERY_STORAGE_KEY) this.recovery = value;
+      else this.value = value;
     },
     ...storageOverrides
   };
@@ -56,6 +65,8 @@ function createHarness(storageOverrides = {}) {
     globalThis.escape = escapeHtml;
     globalThis.load = loadState;
     globalThis.save = saveState;
+    globalThis.makeSnapshot = createRecoverySnapshot;
+    globalThis.readSnapshot = parseRecoverySnapshot;
   `, context);
   return { context, storage };
 }
@@ -203,6 +214,54 @@ test('loadState preserves defaults and does not overwrite corrupted stored data'
   context.load();
   assert.equal(context.readState().steps[0].id, 'step-1');
   assert.equal(storage.value, JSON.stringify({ settings: {}, steps: [{ id: 'bad id' }] }));
+});
+
+test('recovery snapshots validate payload integrity and reject tampering', () => {
+  const { context } = createHarness();
+  const snapshot = context.makeSnapshot(validLegacy(), 1700000000000);
+  const parsed = context.readSnapshot(snapshot);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.savedAt, 1700000000000);
+  assert.equal(parsed.state.steps[0].title, '首件確認');
+
+  const tampered = JSON.parse(snapshot);
+  tampered.payload = tampered.payload.replace('首件確認', '遭竄改資料');
+  assert.equal(context.readSnapshot(JSON.stringify(tampered)).ok, false);
+  assert.equal(context.readSnapshot('{broken').ok, false);
+});
+
+test('loadState restores a valid recovery snapshot when primary data is damaged', () => {
+  const { context, storage } = createHarness();
+  const original = validLegacy();
+  storage.value = '{damaged-primary';
+  storage.recovery = context.makeSnapshot(original, 1700000000000);
+
+  const result = context.load();
+  assert.equal(result.source, 'recovery');
+  assert.equal(result.recovered, true);
+  assert.equal(context.readState().steps[0].title, '首件確認');
+  assert.equal(storage.value, '{damaged-primary');
+});
+
+test('saveState snapshots the last valid primary state before replacing it', () => {
+  const { context, storage } = createHarness();
+  storage.value = JSON.stringify(validLegacy());
+
+  assert.equal(context.save(), true);
+  const recovered = context.readSnapshot(storage.recovery);
+  assert.equal(recovered.ok, true);
+  assert.equal(recovered.state.steps[0].title, '首件確認');
+  assert.equal(JSON.parse(storage.value).steps[0].title, '工單與料號核對');
+});
+
+test('saveState does not replace primary data when recovery snapshot write fails', () => {
+  const { context, storage } = createHarness();
+  const previous = JSON.stringify(validLegacy());
+  storage.value = previous;
+  storage.throwOnRecovery = true;
+
+  assert.equal(context.save(), false);
+  assert.equal(storage.value, previous);
 });
 
 test('saveState returns true on success and false on storage quota errors', () => {
