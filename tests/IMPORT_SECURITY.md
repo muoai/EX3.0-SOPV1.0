@@ -16,6 +16,7 @@ node --test scripts/test-import-validation.mjs
 - 顏色、圖示、主題、字級及任務狀態列舉。
 - 步驟、卡片、任務與核對項目的結構及型別。
 - 集合數量、核對項目總數與文字長度上限。
+- 檔案大小上限、JSON 格式錯誤與無效資料拒絕。
 - 惡意 HTML 字串經 escapeHtml 處理後維持純文字。
 - localStorage 有效資料載入與正規化。
 - localStorage 資料損毀或驗證失敗時保留預設 state，且不覆寫原始資料。
