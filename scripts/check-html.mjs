@@ -1,0 +1,42 @@
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const htmlPath = '白山羊EX3.0-SOP 流程圖與作業看板工具.html';
+const html = readFileSync(htmlPath, 'utf8');
+const errors = [];
+
+if (!/^<!doctype html>/i.test(html.trimStart())) errors.push('HTML doctype is missing.');
+if (!/<html[^>]+lang=["']zh-Hant["']/i.test(html)) errors.push('Traditional Chinese document language is missing.');
+if (!/<title>[^<]+<\/title>/i.test(html)) errors.push('Document title is missing.');
+
+const requiredIds = [
+  'view-flow', 'view-kanban', 'flow-column', 'sidebar-column',
+  'kanban-grid', 'focus-modal', 'global-modal', 'step-modal',
+  'side-modal', 'task-modal', 'confirm-modal', 'toast'
+];
+for (const id of requiredIds) {
+  if (!new RegExp('\\bid=["']' + id + '["']').test(html)) {
+    errors.push('Required UI element is missing: #' + id);
+  }
+}
+
+if (!html.includes("const STORAGE_KEY = 'offline_eyecare_sop_builder_v1'")) {
+  errors.push('Expected V1.0 storage key was not found.');
+}
+
+const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+if (scripts.length !== 1) errors.push('Expected exactly one inline JavaScript block; found ' + scripts.length + '.');
+for (let i = 0; i < scripts.length; i++) {
+  try {
+    new vm.Script(scripts[i][1], { filename: htmlPath + ':inline-script-' + (i + 1) });
+  } catch (error) {
+    errors.push('Inline JavaScript syntax error: ' + error.message);
+  }
+}
+
+if (errors.length) {
+  console.error(errors.map((error) => '- ' + error).join('\\n'));
+  process.exit(1);
+}
+console.log('HTML baseline checks passed.');
+console.log('Checked: document metadata, required UI anchors, storage key, and inline JavaScript syntax.');
