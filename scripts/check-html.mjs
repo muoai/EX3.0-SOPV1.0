@@ -29,11 +29,18 @@ const persistenceRequirements = [
   'function recoveryChecksum(value)',
   'function createRecoverySnapshot(value, timestamp = Date.now())',
   'function parseRecoverySnapshot(raw)',
+  'const RECOVERY_SNAPSHOT_VERSION = 2',
+  'const RECOVERY_SCHEMA_VERSION = 1',
+  'function prepareJSONExport(value)',
   'function loadState()',
   'function saveState()'
 ];
 for (const requirement of persistenceRequirements) {
   if (!html.includes(requirement)) errors.push('Data recovery requirement is missing: ' + requirement);
+}
+if (!html.includes('const prepared = prepareJSONExport(state)') ||
+    !html.includes("showToast('匯出失敗：資料完整性檢查未通過，請先修復資料')")) {
+  errors.push('JSON export must validate state before creating a backup.');
 }
 if (!html.includes("setFontSize(state.settings.fontSize || '16px', false)") ||
     !html.includes("setTheme(state.settings.theme || 'warm', false)")) {
