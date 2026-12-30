@@ -38,13 +38,13 @@ JSON 匯出內容以 state 物件為主，供備份及還原使用。
 執行：
 
 ```bash
+node scripts/check-html.mjs
 node --test scripts/test-import-validation.mjs
 ```
 
-測試直接呼叫產品 HTML 中的驗證、跳脫及儲存函式；由 GitHub Actions 在每次 push / pull request 時執行，不要求瀏覽器人工驗收。
+測試直接呼叫產品 HTML 中的驗證、JSON 解析、跳脫及儲存函式；由 GitHub Actions 在每次 push / pull request 時執行，不要求瀏覽器人工驗收。
 
 ## 後續改善項目
 
 - [ ] 定義正式 JSON Schema 與 schema version。
 - [ ] 規劃 schema migration。
-- [ ] 擴充匯入流程的純函式測試，涵蓋檔案大小及 JSON 解析錯誤。
