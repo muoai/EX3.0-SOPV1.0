@@ -24,6 +24,7 @@
 
 - `docs/`：專案結構與發展規劃。
 - `tests/`：測試策略與測試資產。
+- `scripts/`：HTML 與資料驗證測試。
 - `.github/workflows/`：自動化品質檢查。
 
 ## 文件
@@ -41,6 +42,14 @@
 - [測試說明](tests/README.md)
 - [手動回歸驗收清單](tests/MANUAL_CHECKLIST.md)
 - [V1.0 產品基準測試](tests/BASELINE.md)
+- [JSON 匯入安全測試](tests/IMPORT_SECURITY.md)
+
+## 自動化驗證
+
+```bash
+node scripts/check-html.mjs
+node --test scripts/test-import-validation.mjs
+```
 
 ## 授權
 
