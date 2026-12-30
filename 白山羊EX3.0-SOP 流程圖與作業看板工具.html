@@ -1461,10 +1461,16 @@
       return (hash >>> 0).toString(16).padStart(8, '0');
     }
 
+    const RECOVERY_SNAPSHOT_VERSION = 2;
+    const RECOVERY_SCHEMA_VERSION = 1;
+
     function createRecoverySnapshot(value, timestamp = Date.now()) {
-      const payload = JSON.stringify(value);
+      const validation = validateAndNormalizeState(value);
+      if (!validation.ok) throw new Error(validation.error || '備援資料驗證失敗');
+      const payload = JSON.stringify(validation.state);
       return JSON.stringify({
-        version: 1,
+        version: RECOVERY_SNAPSHOT_VERSION,
+        schemaVersion: RECOVERY_SCHEMA_VERSION,
         savedAt: timestamp,
         payload,
         checksum: recoveryChecksum(payload)
@@ -1475,7 +1481,11 @@
       try {
         if (typeof raw !== 'string') return { ok: false, error: '備援資料不存在' };
         const snapshot = JSON.parse(raw);
-        if (!snapshot || snapshot.version !== 1 ||
+        const legacyVersion = snapshot && snapshot.version === 1;
+        const currentVersion = snapshot &&
+          snapshot.version === RECOVERY_SNAPSHOT_VERSION &&
+          snapshot.schemaVersion === RECOVERY_SCHEMA_VERSION;
+        if ((!legacyVersion && !currentVersion) ||
             !Number.isFinite(snapshot.savedAt) ||
             typeof snapshot.payload !== 'string' ||
             typeof snapshot.checksum !== 'string' ||
@@ -1484,10 +1494,26 @@
         }
         const validation = validateAndNormalizeState(JSON.parse(snapshot.payload));
         if (!validation.ok) return { ok: false, error: validation.error };
-        return { ok: true, state: validation.state, savedAt: snapshot.savedAt };
+        return {
+          ok: true,
+          state: validation.state,
+          savedAt: snapshot.savedAt,
+          version: snapshot.version,
+          migrated: legacyVersion
+        };
       } catch (error) {
         return { ok: false, error: '備援資料格式錯誤' };
       }
+    }
+
+    function prepareJSONExport(value) {
+      const validation = validateAndNormalizeState(value);
+      if (!validation.ok) return { ok: false, error: validation.error || '資料完整性檢查失敗' };
+      return {
+        ok: true,
+        state: validation.state,
+        json: JSON.stringify(validation.state, null, 2)
+      };
     }
 
     function loadState() {
@@ -1510,7 +1536,19 @@
         const recovery = parseRecoverySnapshot(recoveryRaw);
         if (recovery.ok) {
           state = recovery.state;
-          return { source: 'recovery', recovered: true, savedAt: recovery.savedAt };
+          let migrated = false;
+          if (recovery.version < RECOVERY_SNAPSHOT_VERSION) {
+            try {
+              localStorage.setItem(
+                RECOVERY_STORAGE_KEY,
+                createRecoverySnapshot(recovery.state, recovery.savedAt)
+              );
+              migrated = true;
+            } catch (migrationError) {
+              // 舊版快照已可讀取；升級寫入失敗時保留舊快照供下次啟動重試。
+            }
+          }
+          return { source: 'recovery', recovered: true, savedAt: recovery.savedAt, migrated };
         }
       } catch (e) {
         // 保留預設資料；不覆寫任何可能可供救援的原始內容。
@@ -2133,10 +2171,15 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+      const prepared = prepareJSONExport(state);
+      if (!prepared.ok) {
+        showToast('匯出失敗：資料完整性檢查未通過，請先修復資料');
+        return;
+      }
+      const blob = new Blob([prepared.json], { type: 'application/json;charset=utf-8' });
       const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       downloadBlob(blob, `sop-workflow-backup-${dateStr}.json`);
-      showToast('已匯出 JSON 完整備份');
+      showToast('已完成資料驗證並匯出 JSON 完整備份');
     }
 
     function triggerImportJSON() {
