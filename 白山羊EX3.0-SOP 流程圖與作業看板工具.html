@@ -1515,7 +1515,7 @@
       } catch (e) {
         // 保留預設資料；不覆寫任何可能可供救援的原始內容。
       }
-      return { source: 'default', recovered: false };
+      return { source: 'default', recovered: false, invalidPrimary: Boolean(primaryRaw) };
     }
 
     function saveState() {
@@ -2531,11 +2531,16 @@
       }, 'image/png');
     }
 
-    loadState();
+    const loadResult = loadState();
     setFontSize(state.settings.fontSize || '16px', false);
     setTheme(state.settings.theme || 'warm', false);
     renderFlow();
     renderKanban();
+    if (loadResult.recovered) {
+      showToast('已從備援快照復原資料；原始主要資料未被覆寫');
+    } else if (loadResult.invalidPrimary) {
+      showToast('主要資料無法驗證，已載入預設資料；原始資料未被覆寫');
+    }
   </script>
 </body>
 </html>
