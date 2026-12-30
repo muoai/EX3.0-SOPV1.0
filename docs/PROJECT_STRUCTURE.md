@@ -15,9 +15,10 @@
 | `.editorconfig` | 編輯器基本格式統一 |
 | `.gitattributes` | Git 文字與二進位檔案屬性 |
 | `.gitignore` | 排除本機與產生檔案 |
-| `docs/` | 架構說明、開發流程與決策紀錄 |
-| `tests/` | 測試策略與手動回歸清單 |
-| `.github/workflows/` | CI 品質檢查 |
+| `docs/` | 產品基準、模組邊界、資料格式、架構與開發流程 |
+| `tests/` | V1.0 基準測試與手動回歸清單 |
+| `scripts/` | 靜態 HTML 與 JavaScript 基準檢查 |
+| `.github/workflows/` | 文件與產品基準 CI 檢查 |
 | `.github/ISSUE_TEMPLATE/` | 問題回報模板 |
 | `.github/PULL_REQUEST_TEMPLATE.md` | PR 提交模板 |
 
