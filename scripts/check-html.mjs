@@ -24,6 +24,22 @@ if (!html.includes("const STORAGE_KEY = 'offline_eyecare_sop_builder_v1'")) {
   errors.push('Expected V1.0 storage key was not found.');
 }
 
+const persistenceRequirements = [
+  "const RECOVERY_STORAGE_KEY = STORAGE_KEY + '__recovery'",
+  'function recoveryChecksum(value)',
+  'function createRecoverySnapshot(value, timestamp = Date.now())',
+  'function parseRecoverySnapshot(raw)',
+  'function loadState()',
+  'function saveState()'
+];
+for (const requirement of persistenceRequirements) {
+  if (!html.includes(requirement)) errors.push('Data recovery requirement is missing: ' + requirement);
+}
+if (!html.includes("setFontSize(state.settings.fontSize || '16px', false)") ||
+    !html.includes("setTheme(state.settings.theme || 'warm', false)")) {
+  errors.push('Startup settings initialization must not write to localStorage.');
+}
+
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 if (scripts.length !== 1) errors.push('Expected exactly one inline JavaScript block; found ' + scripts.length + '.');
 for (let i = 0; i < scripts.length; i++) {
