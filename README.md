@@ -29,11 +29,14 @@
 ## 文件
 
 - [專案結構](docs/PROJECT_STRUCTURE.md)
+- [開發與維護流程](docs/DEVELOPMENT.md)
+- [架構決策紀錄](docs/DECISIONS.md)
 - [發展路線圖](docs/ROADMAP.md)
 - [變更紀錄](CHANGELOG.md)
 - [貢獻指南](CONTRIBUTING.md)
 - [安全性政策](SECURITY.md)
 - [測試說明](tests/README.md)
+- [手動回歸驗收清單](tests/MANUAL_CHECKLIST.md)
 
 ## 授權
 
