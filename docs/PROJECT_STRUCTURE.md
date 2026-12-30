@@ -12,9 +12,14 @@
 | `CHANGELOG.md` | 版本變更紀錄 |
 | `CONTRIBUTING.md` | 貢獻與提交規範 |
 | `SECURITY.md` | 安全問題回報方式 |
-| `docs/` | 架構說明與發展規劃 |
-| `tests/` | 測試策略與測試資產 |
+| `.editorconfig` | 編輯器基本格式統一 |
+| `.gitattributes` | Git 文字與二進位檔案屬性 |
+| `.gitignore` | 排除本機與產生檔案 |
+| `docs/` | 架構說明、開發流程與決策紀錄 |
+| `tests/` | 測試策略與手動回歸清單 |
 | `.github/workflows/` | CI 品質檢查 |
+| `.github/ISSUE_TEMPLATE/` | 問題回報模板 |
+| `.github/PULL_REQUEST_TEMPLATE.md` | PR 提交模板 |
 
 ## 後續整理原則
 
