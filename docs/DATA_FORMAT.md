@@ -33,13 +33,18 @@ JSON 匯出內容以 state 物件為主，供備份及還原使用。
 - 文字欄位依用途設長度限制；ID 限定英數字、底線及連字號。
 - 若未來需要正式資料遷移，應建立明確的 schema version 與逐版 migration。
 
-## 驗證測試
+## 自動化驗證
 
-- 自動化：`node --test scripts/test-import-validation.mjs`
-- 瀏覽器手動驗收：[JSON 匯入安全測試](../tests/IMPORT_SECURITY.md)
+執行：
+
+```bash
+node --test scripts/test-import-validation.mjs
+```
+
+測試直接呼叫產品 HTML 中的驗證、跳脫及儲存函式；由 GitHub Actions 在每次 push / pull request 時執行，不要求瀏覽器人工驗收。
 
 ## 後續改善項目
 
 - [ ] 定義正式 JSON Schema 與 schema version。
-- [ ] 加入瀏覽器端匯入／儲存失敗的自動化情境測試。
 - [ ] 規劃 schema migration。
+- [ ] 擴充匯入流程的純函式測試，涵蓋檔案大小及 JSON 解析錯誤。
