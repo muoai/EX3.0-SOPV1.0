@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="warm">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白山羊EX3.0-SOP 流程圖與作業看板工具V1.0</title>
+  <style>
+    :root {
+      --base-font-size: 16px;
+      --bg-page: #faf3e0;
+      --bg-surface: #fffdf7;
+      --bg-surface-alt: #f5ebd6;
+      --bg-header: #fff9eb;
+      --text-main: #2d2418;
+      --text-muted: #6b5b45;
+      --border-color: #dfd0b4;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-primary-soft: #dbeafe;
+      --shadow-sm: 0 2px 6px rgba(45, 36, 24, 0.08);
+      --shadow-md: 0 6px 18px rgba(45, 36, 24, 0.12);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-header: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --accent-primary: #2563eb;
+      --accent-primary-hover: #1d4ed8;
+      --accent-primary-soft: #eff6ff;
+    }
+
+    html[data-theme="warm"] {
+      --bg-page: #faf3e0;
+      --bg-surface: #fffdf7;
+      --bg-surface-alt: #f5ebd6;
+      --bg-header: #fff9eb;
+      --text-main: #2d2418;
+      --text-muted: #6b5b45;
+      --border-color: #dfd0b4;
+      --accent-primary: #b45309;
+      --accent-primary-hover: #92400e;
+      --accent-primary-soft: #fef3c7;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-alt: #273449;
+      --bg-header: #162032;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-color: #475569;
+      --accent-primary: #38bdf8;
+      --accent-primary-hover: #0ea5e9;
+      --accent-primary-soft: #0c4a6e;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      box-sizing: border-box;
+    }
+
+    *, *::before, *::after {
+      box-sizing: inherit;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 3rem;
+    }
+
+    .top-bar {
+      background: var(--bg-header);
+      border-bottom: 2px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-bar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 10px;
+      background: var(--accent-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .brand-icon {
+      color: #0f172a;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .toolbar-groups {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 0.45rem;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      min-height: 2.25rem;
+    }
+
+    .btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+
+    .btn.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    html[data-theme="dark"] .btn.active {
+      color: #0f172a;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      color: #0f172a;
+    }
+
+    html[data-theme="dark"] .btn-primary:hover {
+      color: #0f172a;
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-surface-alt);
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.55rem;
+      font-size: 0.84rem;
+      min-height: 1.9rem;
+    }
+
+    .sub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface-alt);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    html[data-theme="dark"] .tab-btn.active {
+      color: #0f172a;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .sop-hero {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sop-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .sop-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 0 0 0.3rem;
+    }
+
+    .sop-subtitle {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .progress-wrap {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .progress-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 0.75rem;
+      background: var(--bg-surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-primary);
+      transition: width 0.25s ease;
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workflow-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .flow-column {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.65rem;
+    }
+
+    .node-terminal {
+      align-self: center;
+      padding: 0.5rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--accent-primary-soft);
+      color: var(--text-main);
+      border: 2px solid var(--accent-primary);
+      text-align: center;
+    }
+
+    .flow-arrow {
+      align-self: center;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 1.5rem;
+    }
+
+    .step-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-left-width: 8px;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .step-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-card.completed {
+      opacity: 0.88;
+    }
+
+    .color-blue { border-left-color: #2563eb; }
+    .color-emerald { border-left-color: #059669; }
+    .color-amber { border-left-color: #d97706; }
+    .color-rose { border-left-color: #e11d48; }
+    .color-violet { border-left-color: #7c3aed; }
+    .color-slate { border-left-color: #475569; }
+
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-emerald { background: #d1fae5; color: #065f46; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-rose { background: #ffe4e6; color: #9f1239; }
+    .badge-violet { background: #ede9fe; color: #5b21b6; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    html[data-theme="dark"] .badge-blue { background: #1e3a8a; color: #dbeafe; }
+    html[data-theme="dark"] .badge-emerald { background: #064e3b; color: #d1fae5; }
+    html[data-theme="dark"] .badge-amber { background: #78350f; color: #fef3c7; }
+    html[data-theme="dark"] .badge-rose { background: #881337; color: #ffe4e6; }
+    html[data-theme="dark"] .badge-violet { background: #4c1d95; color: #ede9fe; }
+    html[data-theme="dark"] .badge-slate { background: #334155; color: #e2e8f0; }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .step-num-badge {
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .step-subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin: 0.15rem 0 0.65rem;
+    }
+
+    .step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0.5rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      background: var(--bg-surface-alt);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .check-item:hover {
+      filter: brightness(0.97);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-top: 0.15rem;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-text {
+      flex: 1;
+      font-size: 0.96rem;
+    }
+
+    .check-text.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .loop-banner {
+      background: var(--accent-primary-soft);
+      border: 2px dashed var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 0.25rem 0;
+    }
+
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .side-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-top-width: 6px;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .side-card.top-blue { border-top-color: #2563eb; }
+    .side-card.top-emerald { border-top-color: #059669; }
+    .side-card.top-amber { border-top-color: #d97706; }
+    .side-card.top-rose { border-top-color: #e11d48; }
+    .side-card.top-violet { border-top-color: #7c3aed; }
+    .side-card.top-slate { border-top-color: #475569; }
+
+    .side-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .side-card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .side-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .side-list li {
+      font-size: 0.95rem;
+    }
+
+    .principle-banner {
+      margin-top: 1.5rem;
+      background: var(--bg-surface);
+      border: 2px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kanban-controls {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .kanban-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .task-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .task-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .task-code {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .status-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-pending { background: #e2e8f0; color: #334155; }
+    .status-progress { background: #dbeafe; color: #1e40af; }
+    .status-done { background: #d1fae5; color: #065f46; }
+    .status-paused { background: #ffe4e6; color: #9f1239; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .form-field {
+      margin-bottom: 0.9rem;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      font-size: 0.92rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-box.focus-box {
+      max-width: 780px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 1.15rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .focus-step-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 0.5rem 0 0.4rem;
+      line-height: 1.3;
+    }
+
+    .focus-step-sub {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin: 0 0 1rem;
+    }
+
+    .focus-check-item {
+      font-size: 1.25rem;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .focus-check-item input[type="checkbox"] {
+      width: 1.55rem;
+      height: 1.55rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-area">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="8.5" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M6.5 10v2h11v-2M12 12v2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">白山羊EX3.0-SOP 流程圖與作業看板工具V1.0</h1>
+          <p class="brand-sub">SOP 流程圖產生器</p>
+        </div>
+      </div>
+
+      <div class="toolbar-groups">
+        <div class="btn-group" role="group" aria-label="字級切換">
+          <span class="group-label">字級</span>
+          <button type="button" class="btn btn-sm" data-font="16px" onclick="setFontSize('16px')">標準</button>
+          <button type="button" class="btn btn-sm" data-font="19px" onclick="setFontSize('19px')">放大</button>
+          <button type="button" class="btn btn-sm" data-font="22px" onclick="setFontSize('22px')">特大</button>
+        </div>
+
+        <div class="btn-group" role="group" aria-label="護眼主題">
+          <span class="group-label">護眼</span>
+          <button type="button" class="btn btn-sm" data-theme-btn="light" onclick="setTheme('light')">明亮</button>
+          <button type="button" class="btn btn-sm" data-theme-btn="warm" onclick="setTheme('warm')">暖黃</button>
+          <button type="button" class="btn btn-sm" data-theme-btn="dark" onclick="setTheme('dark')">深色</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="sub-nav" aria-label="功能導覽與匯出">
+      <div class="tab-buttons">
+        <button type="button" id="tab-flow-btn" class="tab-btn active" onclick="switchTab('flow')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
+          SOP 互動流程圖
+        </button>
+        <button type="button" id="tab-kanban-btn" class="tab-btn" onclick="switchTab('kanban')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          排程與核對看板
+        </button>
+      </div>
+
+      <div class="export-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportFlowPNG()">匯出流程圖 PNG</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportFlowMarkdown()">匯出流程 .md</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportKanbanMarkdown()">匯出看板 .md</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="exportJSON()">備份 JSON</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="triggerImportJSON()">還原 JSON</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="confirmResetDefault()">重設範本</button>
+        <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="handleImportJSON(event)" />
+      </div>
+    </nav>
+
+    <section id="view-flow">
+      <div class="sop-hero">
+        <div class="sop-hero-top">
+          <div>
+            <h2 id="sop-title-display" class="sop-title"></h2>
+            <p id="sop-subtitle-display" class="sop-subtitle"></p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openGlobalModal()">編輯標題與節點設定</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openStepModal(null)">+ 新增流程步驟</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">完成進度：0 / 0 步</span>
+            <span id="checklist-label">核對項目：0 / 0 項</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="flow-column" id="flow-column"></div>
+        <aside class="sidebar-column" id="sidebar-column"></aside>
+      </div>
+
+      <div id="principle-banner" class="principle-banner"></div>
+    </section>
+
+    <section id="view-kanban" class="hidden">
+      <div class="kanban-controls">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; flex:1;">
+          <input type="text" id="kanban-search" class="input" style="max-width:260px;" placeholder="搜尋工單號、負責人或備註..." oninput="renderKanban()" />
+          <select id="kanban-filter" class="select" style="max-width:170px;" onchange="renderKanban()">
+            <option value="all">全部狀態</option>
+            <option value="待處理">待處理</option>
+            <option value="進行中">進行中</option>
+            <option value="已完成">已完成</option>
+            <option value="異常暫停">異常暫停</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openTaskModal(null)">+ 新增排程任務</button>
+      </div>
+
+      <div id="kanban-stats" class="kanban-stats"></div>
+      <div id="kanban-grid" class="kanban-grid"></div>
+    </section>
+  </main>
+
+  <div id="focus-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="focus-modal-heading">
+    <div class="modal-box focus-box">
+      <div class="modal-header">
+        <h3 id="focus-modal-heading" class="modal-title">大字專注檢視</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('focus-modal')">關閉</button>
+      </div>
+      <div id="focus-modal-body"></div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="speakCurrentFocusStep()">朗讀此步驟</button>
+          <button type="button" class="btn btn-outline" onclick="stopSpeech()">停止朗讀</button>
+        </div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" id="focus-prev-btn" class="btn btn-outline" onclick="navigateFocusStep(-1)">上一步</button>
+          <button type="button" id="focus-next-btn" class="btn btn-outline" onclick="navigateFocusStep(1)">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="global-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="global-modal-heading">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="global-modal-heading" class="modal-title">編輯 SOP 標題與節點設定</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('global-modal')">關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="g-title">SOP 流程標題</label>
+        <input type="text" id="g-title" class="input" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="g-subtitle">副標題 / 適用範圍說明</label>
+        <input type="text" id="g-subtitle" class="input" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-field">
+          <label class="form-label" for="g-start">開始節點文字</label>
+          <input type="text" id="g-start" class="input" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="g-end">結束節點文字</label>
+          <input type="text" id="g-end" class="input" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label style="display:flex; align-items:center; gap:0.5rem; font-weight:700; cursor:pointer;">
+          <input type="checkbox" id="g-loop-enabled" style="width:1.15rem; height:1.15rem;" />
+          啟用循環迴圈機制標示
+        </label>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="g-loop-text">循環迴圈說明文字</label>
+        <input type="text" id="g-loop-text" class="input" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="g-principle">頁尾核心原則標語</label>
+        <input type="text" id="g-principle" class="input" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('global-modal')">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveGlobalModal()">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="step-modal-heading">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="step-modal-heading" class="modal-title">編輯流程步驟</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('step-modal')">關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="s-title">步驟標題</label>
+        <input type="text" id="s-title" class="input" placeholder="例如：工單與料號核對" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="s-subtitle">副標題 / 作業說明</label>
+        <input type="text" id="s-subtitle" class="input" placeholder="例如：確認工令單、線材規格與端子型號一致" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-field">
+          <label class="form-label" for="s-color">色系分類</label>
+          <select id="s-color" class="select">
+            <option value="blue">藍色（標準作業）</option>
+            <option value="emerald">綠色（品檢確認）</option>
+            <option value="amber">琥珀（注意警示）</option>
+            <option value="rose">玫瑰紅（關鍵停檢）</option>
+            <option value="violet">紫色（設備設定）</option>
+            <option value="slate">灰藍（收尾紀錄）</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="s-icon">步驟圖示</label>
+          <select id="s-icon" class="select">
+            <option value="clipboard">清單核對</option>
+            <option value="wrench">工具調機</option>
+            <option value="shield">安全防護</option>
+            <option value="check">品質檢測</option>
+            <option value="box">備料包裝</option>
+            <option value="flag">完工回報</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="s-checks">檢查清單項目（每行一項）</label>
+        <textarea id="s-checks" class="textarea" rows="5" placeholder="每行輸入一個核對項目"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('step-modal')">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveStepModal()">儲存步驟</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="side-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="side-modal-heading">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="side-modal-heading" class="modal-title">編輯側邊輔助卡片</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('side-modal')">關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="sc-title">卡片標題</label>
+        <input type="text" id="sc-title" class="input" placeholder="例如：現場安全注意事項" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="sc-color">頂部色條</label>
+        <select id="sc-color" class="select">
+          <option value="amber">琥珀（注意事項）</option>
+          <option value="emerald">綠色（流程效益）</option>
+          <option value="blue">藍色（重點摘要）</option>
+          <option value="rose">玫瑰紅（異常規範）</option>
+          <option value="violet">紫色（模式比較）</option>
+          <option value="slate">灰藍（補充資訊）</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="sc-items">項目內容（每行一項）</label>
+        <textarea id="sc-items" class="textarea" rows="5" placeholder="每行輸入一條重點"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('side-modal')">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveSideModal()">儲存卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="task-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="task-modal-heading">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="task-modal-heading" class="modal-title">新增／編輯排程任務</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('task-modal')">關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="t-code">工單／任務編號</label>
+        <input type="text" id="t-code" class="input" placeholder="例如：WO-20261212-A01" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+        <div class="form-field">
+          <label class="form-label" for="t-owner">負責人 / 機台</label>
+          <input type="text" id="t-owner" class="input" placeholder="例如：機台 #03 / 王小明" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="t-status">目前狀態</label>
+          <select id="t-status" class="select">
+            <option value="待處理">待處理</option>
+            <option value="進行中">進行中</option>
+            <option value="已完成">已完成</option>
+            <option value="異常暫停">異常暫停</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="t-note">作業備註</label>
+        <input type="text" id="t-note" class="input" placeholder="補充規格、批次或交接事項" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="t-checks">核對項目（每行一項，新增時預設帶入當前 SOP 步驟）</label>
+        <textarea id="t-checks" class="textarea" rows="5"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('task-modal')">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveTaskModal()">儲存任務</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-heading">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="confirm-modal-heading" class="modal-title">請確認操作</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('confirm-modal')">關閉</button>
+      </div>
+      <p id="confirm-message" style="margin:0.5rem 0 1rem; font-size:1.02rem;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('confirm-modal')">取消</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'offline_eyecare_sop_builder_v1';
+
+    const ICONS = {
+      clipboard: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect></svg>',
+      wrench: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>',
+      shield: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+      check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      box: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>',
+      flag: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>'
+    };
+
+    const COLOR_HEX = {
+      blue: '#2563eb',
+      emerald: '#059669',
+      amber: '#d97706',
+      rose: '#e11d48',
+      violet: '#7c3aed',
+      slate: '#475569'
+    };
+
+    function createDefaultState() {
+      return {
+        settings: {
+          title: '標準作業程序 (SOP) 與現場品質核對流程',
+          subtitle: '可自由編輯步驟、側邊重點與排程核對，支援純離線大字護眼檢視與多格式匯出',
+          startLabel: '開始作業：接收工單與備料',
+          endLabel: '完工入庫與交接紀錄',
+          loopEnabled: true,
+          loopText: '品質異常或抽檢未通過 → 立即停機調整並返回「試產與首件檢驗」重測',
+          principle: '核心原則：安全第一、逐項核對、數據留存、異常即時回報',
+          fontSize: '16px',
+          theme: 'warm'
+        },
+        steps: [
+          {
+            id: 'step-1',
+            title: '工單與料號核對',
+            subtitle: '開工前確認工令單、規格圖面與現場物料完全一致',
+            color: 'blue',
+            icon: 'clipboard',
+            checks: [
+              { text: '核對工單編號、客戶料號與排程數量', done: false },
+              { text: '檢查原物料包裝標籤與有效批號', done: false },
+              { text: '確認作業站檯面整潔無混料風險', done: false }
+            ]
+          },
+          {
+            id: 'step-2',
+            title: '治具安裝與參數設定',
+            subtitle: '依標準作業書完成模具固定、壓力與溫度參數校正',
+            color: 'violet',
+            icon: 'wrench',
+            checks: [
+              { text: '確認治具／卡式模編號與工單相符並鎖固', done: false },
+              { text: '設定標準壓力、行程與感測器基準值', done: false },
+              { text: '確認安全護蓋與急停按鈕功能正常', done: false }
+            ]
+          },
+          {
+            id: 'step-3',
+            title: '試產與首件檢驗',
+            subtitle: '試作首件並執行量測與拉力／電氣測試，確認合格才可量產',
+            color: 'amber',
+            icon: 'shield',
+            checks: [
+              { text: '試作 3~5 件樣品並執行外觀目視檢查', done: false },
+              { text: '使用校正合格量具量測關鍵尺寸與拉力值', done: false },
+              { text: '將首件測試數據登記於日報表並簽名', done: false }
+            ]
+          },
+          {
+            id: 'step-4',
+            title: '正式生產與定時巡檢',
+            subtitle: '依節拍穩定作業，每批次定時抽檢確保品質不漂移',
+            color: 'emerald',
+            icon: 'check',
+            checks: [
+              { text: '每完成固定數量執行一次外觀與尺寸抽檢', done: false },
+              { text: '良品與不良品分箱放置並標示清楚', done: false }
+            ]
+          },
+          {
+            id: 'step-5',
+            title: '完工清場與表單交接',
+            subtitle: '確認完工數量、清理機台並完成跨班交接紀錄',
+            color: 'slate',
+            icon: 'flag',
+            checks: [
+              { text: '清點總良品數、不良數與剩餘物料退庫', done: false },
+              { text: '清潔機台與歸位工具，填寫交接備忘', done: false }
+            ]
+          }
+        ],
+        sidebarCards: [
+          {
+            id: 'side-1',
+            title: '作業重點與效益',
+            color: 'emerald',
+            items: [
+              '首件雙重核對可降低 80% 以上批量不良風險',
+              '標準化參數記錄方便跨班快速換線交接',
+              '每站分箱隔離避免混料客訴'
+            ]
+          },
+          {
+            id: 'side-2',
+            title: '現場安全注意事項',
+            color: 'rose',
+            items: [
+              '調機或排除卡料前務必先切斷動力／氣源',
+              '嚴禁於設備運轉中伸手進入危險區域',
+              '發現異常聲響或數據超標立即停機通報'
+            ]
+          },
+          {
+            id: 'side-3',
+            title: '使用小提示',
+            color: 'blue',
+            items: [
+              '點擊任一步驟「放大／朗讀」可開啟老花眼專注模式',
+              '上方可一鍵匯出高解析流程圖 PNG 與 Markdown 報表',
+              '所有修改皆自動儲存在本機，斷網也能流暢使用'
+            ]
+          }
+        ],
+        tasks: [
+          {
+            id: 'task-1',
+            code: 'WO-20261212-01',
+            owner: 'A02 產線 / 陳組長',
+            status: '進行中',
+            note: '急單優先處理，需保留首件樣品',
+            checks: [
+              { text: '工單與料號核對', done: true },
+              { text: '治具安裝與參數設定', done: true },
+              { text: '試產與首件檢驗', done: false },
+              { text: '正式生產與定時巡檢', done: false }
+            ]
+          },
+          {
+            id: 'task-2',
+            code: 'WO-20261212-02',
+            owner: 'B01 測試站 / 林技術員',
+            status: '待處理',
+            note: '待前站備料完成後開工',
+            checks: [
+              { text: '工單與料號核對', done: false },
+              { text: '治具安裝與參數設定', done: false },
+              { text: '試產與首件檢驗', done: false }
+            ]
+          },
+          {
+            id: 'task-3',
+            code: 'WO-20261211-09',
+            owner: 'A01 產線 / 黃作業員',
+            status: '已完成',
+            note: '已全數入庫並完成交接',
+            checks: [
+              { text: '工單與料號核對', done: true },
+              { text: '試產與首件檢驗', done: true },
+              { text: '完工清場與表單交接', done: true }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = createDefaultState();
+    let editingStepId = null;
+    let editingSideId = null;
+    let editingTaskId = null;
+    let focusStepIndex = 0;
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.steps)) {
+            state = parsed;
+            if (!Array.isArray(state.sidebarCards)) state.sidebarCards = [];
+            if (!Array.isArray(state.tasks)) state.tasks = [];
+          }
+        }
+      } catch (e) {
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2600);
+    }
+
+    function setFontSize(size) {
+      state.settings.fontSize = size;
+      document.documentElement.style.setProperty('--base-font-size', size);
+      document.querySelectorAll('[data-font]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-font') === size);
+      });
+      saveState();
+    }
+
+    function setTheme(theme) {
+      state.settings.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === theme);
+      });
+      saveState();
+    }
+
+    function switchTab(tab) {
+      const isFlow = tab === 'flow';
+      document.getElementById('view-flow').classList.toggle('hidden', !isFlow);
+      document.getElementById('view-kanban').classList.toggle('hidden', isFlow);
+      document.getElementById('tab-flow-btn').classList.toggle('active', isFlow);
+      document.getElementById('tab-kanban-btn').classList.toggle('active', !isFlow);
+      if (!isFlow) renderKanban();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isStepComplete(step) {
+      return step.checks.length > 0 && step.checks.every(c => c.done);
+    }
+
+    function renderFlow() {
+      document.getElementById('sop-title-display').textContent = state.settings.title;
+      document.getElementById('sop-subtitle-display').textContent = state.settings.subtitle;
+      document.getElementById('principle-banner').textContent = state.settings.principle;
+
+      const totalSteps = state.steps.length;
+      const doneSteps = state.steps.filter(isStepComplete).length;
+      let totalChecks = 0;
+      let doneChecks = 0;
+      state.steps.forEach(s => {
+        totalChecks += s.checks.length;
+        doneChecks += s.checks.filter(c => c.done).length;
+      });
+
+      const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : (totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0);
+      document.getElementById('progress-label').textContent = `完成進度：${doneSteps} / ${totalSteps} 步 (${pct}%)`;
+      document.getElementById('checklist-label').textContent = `核對項目：${doneChecks} / ${totalChecks} 項`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      const flowCol = document.getElementById('flow-column');
+      let html = `<div class="node-terminal">${escapeHtml(state.settings.startLabel)}</div>`;
+
+      state.steps.forEach((step, idx) => {
+        const done = isStepComplete(step);
+        const iconSvg = ICONS[step.icon] || ICONS.clipboard;
+        html += `
+          <div class="flow-arrow" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </div>
+          <article class="step-card color-${escapeHtml(step.color)} ${done ? 'completed' : ''}">
+            <div class="step-header">
+              <div class="step-title-group">
+                <span class="step-num-badge badge-${escapeHtml(step.color)}">${iconSvg} 步驟 ${idx + 1}</span>
+                <h3 class="step-title">${escapeHtml(step.title)}</h3>
+              </div>
+              <div class="step-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openFocusModal(${idx})" title="大字專注檢視與語音朗讀">放大／朗讀</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openStepModal('${step.id}')">編輯</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="moveStep(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>上移</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="moveStep(${idx}, 1)" ${idx === totalSteps - 1 ? 'disabled' : ''}>下移</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="askDeleteStep('${step.id}')">刪除</button>
+              </div>
+            </div>
+            ${step.subtitle ? `<p class="step-subtitle">${escapeHtml(step.subtitle)}</p>` : ''}
+            <ul class="checklist">
+              ${step.checks.map((c, cIdx) => `
+                <li>
+                  <label class="check-item">
+                    <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleStepCheck('${step.id}', ${cIdx})" />
+                    <span class="check-text ${c.done ? 'done' : ''}">${escapeHtml(c.text)}</span>
+                  </label>
+                </li>
+              `).join('')}
+            </ul>
+          </article>
+        `;
+      });
+
+      if (state.settings.loopEnabled && state.settings.loopText.trim()) {
+        html += `
+          <div class="loop-banner">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            <span>${escapeHtml(state.settings.loopText)}</span>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="flow-arrow" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+        </div>
+        <div class="node-terminal">${escapeHtml(state.settings.endLabel)}</div>
+      `;
+
+      flowCol.innerHTML = html;
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      const sideCol = document.getElementById('sidebar-column');
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0; font-size:1.1rem; font-weight:800;">側邊重點與注意事項</h3>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openSideModal(null)">+ 新增卡片</button>
+        </div>
+      `;
+
+      state.sidebarCards.forEach(card => {
+        html += `
+          <div class="side-card top-${escapeHtml(card.color)}">
+            <div class="side-card-header">
+              <h4 class="side-card-title">${escapeHtml(card.title)}</h4>
+              <div style="display:flex; gap:0.3rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openSideModal('${card.id}')">編輯</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="askDeleteSide('${card.id}')">刪除</button>
+              </div>
+            </div>
+            <ul class="side-list">
+              ${card.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      });
+
+      sideCol.innerHTML = html;
+    }
+
+    function toggleStepCheck(stepId, checkIdx) {
+      const step = state.steps.find(s => s.id === stepId);
+      if (!step || !step.checks[checkIdx]) return;
+      step.checks[checkIdx].done = !step.checks[checkIdx].done;
+      saveState();
+      renderFlow();
+      if (document.getElementById('focus-modal').classList.contains('open')) {
+        renderFocusContent();
+      }
+    }
+
+    function moveStep(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= state.steps.length) return;
+      const temp = state.steps[index];
+      state.steps[index] = state.steps[target];
+      state.steps[target] = temp;
+      saveState();
+      renderFlow();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'focus-modal') stopSpeech();
+    }
+
+    function openFocusModal(index) {
+      if (state.steps.length === 0) return;
+      focusStepIndex = Math.max(0, Math.min(index, state.steps.length - 1));
+      renderFocusContent();
+      openModal('focus-modal');
+    }
+
+    function navigateFocusStep(delta) {
+      stopSpeech();
+      const next = focusStepIndex + delta;
+      if (next >= 0 && next < state.steps.length) {
+        focusStepIndex = next;
+        renderFocusContent();
+      }
+    }
+
+    function renderFocusContent() {
+      const step = state.steps[focusStepIndex];
+      if (!step) return;
+      const body = document.getElementById('focus-modal-body');
+      body.innerHTML = `
+        <span class="step-num-badge badge-${escapeHtml(step.color)}" style="font-size:1.05rem;">步驟 ${focusStepIndex + 1} / ${state.steps.length}</span>
+        <h4 class="focus-step-title">${escapeHtml(step.title)}</h4>
+        <p class="focus-step-sub">${escapeHtml(step.subtitle)}</p>
+        <ul class="checklist">
+          ${step.checks.map((c, cIdx) => `
+            <li>
+              <label class="check-item focus-check-item">
+                <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleStepCheck('${step.id}', ${cIdx})" />
+                <span class="check-text ${c.done ? 'done' : ''}">${escapeHtml(c.text)}</span>
+              </label>
+            </li>
+          `).join('')}
+        </ul>
+      `;
+      document.getElementById('focus-prev-btn').disabled = focusStepIndex === 0;
+      document.getElementById('focus-next-btn').disabled = focusStepIndex === state.steps.length - 1;
+    }
+
+    function speakCurrentFocusStep() {
+      const step = state.steps[focusStepIndex];
+      if (!step) return;
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀功能');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const checksText = step.checks.map((c, i) => `第${i + 1}項：${c.text}`).join('。');
+      const fullText = `步驟 ${focusStepIndex + 1}，${step.title}。${step.subtitle}。檢查項目：${checksText}`;
+      const utter = new SpeechSynthesisUtterance(fullText);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+      showToast('正在朗讀步驟內容...');
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function openGlobalModal() {
+      document.getElementById('g-title').value = state.settings.title;
+      document.getElementById('g-subtitle').value = state.settings.subtitle;
+      document.getElementById('g-start').value = state.settings.startLabel;
+      document.getElementById('g-end').value = state.settings.endLabel;
+      document.getElementById('g-loop-enabled').checked = !!state.settings.loopEnabled;
+      document.getElementById('g-loop-text').value = state.settings.loopText;
+      document.getElementById('g-principle').value = state.settings.principle;
+      openModal('global-modal');
+    }
+
+    function saveGlobalModal() {
+      state.settings.title = document.getElementById('g-title').value.trim() || '標準作業程序 (SOP)';
+      state.settings.subtitle = document.getElementById('g-subtitle').value.trim();
+      state.settings.startLabel = document.getElementById('g-start').value.trim() || '開始';
+      state.settings.endLabel = document.getElementById('g-end').value.trim() || '結束';
+      state.settings.loopEnabled = document.getElementById('g-loop-enabled').checked;
+      state.settings.loopText = document.getElementById('g-loop-text').value.trim();
+      state.settings.principle = document.getElementById('g-principle').value.trim();
+      saveState();
+      renderFlow();
+      closeModal('global-modal');
+      showToast('已更新 SOP 全域設定');
+    }
+
+    function openStepModal(stepId) {
+      editingStepId = stepId;
+      if (stepId) {
+        const step = state.steps.find(s => s.id === stepId);
+        document.getElementById('step-modal-heading').textContent = '編輯流程步驟';
+        document.getElementById('s-title').value = step.title;
+        document.getElementById('s-subtitle').value = step.subtitle;
+        document.getElementById('s-color').value = step.color;
+        document.getElementById('s-icon').value = step.icon;
+        document.getElementById('s-checks').value = step.checks.map(c => c.text).join('\n');
+      } else {
+        document.getElementById('step-modal-heading').textContent = '新增流程步驟';
+        document.getElementById('s-title').value = '';
+        document.getElementById('s-subtitle').value = '';
+        document.getElementById('s-color').value = 'blue';
+        document.getElementById('s-icon').value = 'clipboard';
+        document.getElementById('s-checks').value = '';
+      }
+      openModal('step-modal');
+    }
+
+    function saveStepModal() {
+      const title = document.getElementById('s-title').value.trim();
+      if (!title) {
+        showToast('請輸入步驟標題');
+        return;
+      }
+      const subtitle = document.getElementById('s-subtitle').value.trim();
+      const color = document.getElementById('s-color').value;
+      const icon = document.getElementById('s-icon').value;
+      const lines = document.getElementById('s-checks').value.split('\n').map(l => l.trim()).filter(Boolean);
+
+      if (editingStepId) {
+        const step = state.steps.find(s => s.id === editingStepId);
+        const oldMap = new Map(step.checks.map(c => [c.text, c.done]));
+        step.title = title;
+        step.subtitle = subtitle;
+        step.color = color;
+        step.icon = icon;
+        step.checks = lines.map(text => ({ text, done: oldMap.get(text) || false }));
+      } else {
+        state.steps.push({
+          id: 'step-' + Date.now(),
+          title,
+          subtitle,
+          color,
+          icon,
+          checks: lines.map(text => ({ text, done: false }))
+        });
+      }
+      saveState();
+      renderFlow();
+      closeModal('step-modal');
+      showToast(editingStepId ? '已更新步驟' : '已新增步驟');
+    }
+
+    function askDeleteStep(stepId) {
+      const step = state.steps.find(s => s.id === stepId);
+      openConfirm(`確定要刪除步驟「${step.title}」嗎？`, () => {
+        state.steps = state.steps.filter(s => s.id !== stepId);
+        saveState();
+        renderFlow();
+        showToast('已刪除流程步驟');
+      });
+    }
+
+    function openSideModal(cardId) {
+      editingSideId = cardId;
+      if (cardId) {
+        const card = state.sidebarCards.find(c => c.id === cardId);
+        document.getElementById('side-modal-heading').textContent = '編輯側邊輔助卡片';
+        document.getElementById('sc-title').value = card.title;
+        document.getElementById('sc-color').value = card.color;
+        document.getElementById('sc-items').value = card.items.join('\n');
+      } else {
+        document.getElementById('side-modal-heading').textContent = '新增側邊輔助卡片';
+        document.getElementById('sc-title').value = '';
+        document.getElementById('sc-color').value = 'amber';
+        document.getElementById('sc-items').value = '';
+      }
+      openModal('side-modal');
+    }
+
+    function saveSideModal() {
+      const title = document.getElementById('sc-title').value.trim();
+      if (!title) {
+        showToast('請輸入卡片標題');
+        return;
+      }
+      const color = document.getElementById('sc-color').value;
+      const items = document.getElementById('sc-items').value.split('\n').map(l => l.trim()).filter(Boolean);
+      if (editingSideId) {
+        const card = state.sidebarCards.find(c => c.id === editingSideId);
+        card.title = title;
+        card.color = color;
+        card.items = items;
+      } else {
+        state.sidebarCards.push({
+          id: 'side-' + Date.now(),
+          title,
+          color,
+          items
+        });
+      }
+      saveState();
+      renderFlow();
+      closeModal('side-modal');
+      showToast(editingSideId ? '已更新側邊卡片' : '已新增側邊卡片');
+    }
+
+    function askDeleteSide(cardId) {
+      const card = state.sidebarCards.find(c => c.id === cardId);
+      openConfirm(`確定要刪除「${card.title}」嗎？`, () => {
+        state.sidebarCards = state.sidebarCards.filter(c => c.id !== cardId);
+        saveState();
+        renderFlow();
+        showToast('已刪除側邊卡片');
+      });
+    }
+
+    function renderKanban() {
+      const keyword = (document.getElementById('kanban-search').value || '').trim().toLowerCase();
+      const filterStatus = document.getElementById('kanban-filter').value;
+
+      const counts = { all: state.tasks.length, '待處理': 0, '進行中': 0, '已完成': 0, '異常暫停': 0 };
+      state.tasks.forEach(t => {
+        if (counts[t.status] !== undefined) counts[t.status]++;
+      });
+
+      document.getElementById('kanban-stats').innerHTML = `
+        <div class="stat-pill">總任務：${counts.all}</div>
+        <div class="stat-pill">待處理：${counts['待處理']}</div>
+        <div class="stat-pill">進行中：${counts['進行中']}</div>
+        <div class="stat-pill">已完成：${counts['已完成']}</div>
+        <div class="stat-pill">異常暫停：${counts['異常暫停']}</div>
+      `;
+
+      const filtered = state.tasks.filter(t => {
+        const matchStatus = filterStatus === 'all' || t.status === filterStatus;
+        const matchKw = !keyword ||
+          t.code.toLowerCase().includes(keyword) ||
+          t.owner.toLowerCase().includes(keyword) ||
+          t.note.toLowerCase().includes(keyword);
+        return matchStatus && matchKw;
+      });
+
+      const grid = document.getElementById('kanban-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="stat-pill">目前沒有符合條件的排程任務，請點擊「+ 新增排程任務」建立。</div>';
+        return;
+      }
+
+      const statusClassMap = {
+        '待處理': 'status-pending',
+        '進行中': 'status-progress',
+        '已完成': 'status-done',
+        '異常暫停': 'status-paused'
+      };
+
+      grid.innerHTML = filtered.map(task => {
+        const doneCount = task.checks.filter(c => c.done).length;
+        return `
+          <article class="task-card">
+            <div class="task-card-head">
+              <div>
+                <h3 class="task-code">${escapeHtml(task.code)}</h3>
+                <div style="font-size:0.88rem; color:var(--text-muted);">${escapeHtml(task.owner)}</div>
+              </div>
+              <span class="status-badge ${statusClassMap[task.status] || 'status-pending'}">${escapeHtml(task.status)}</span>
+            </div>
+            ${task.note ? `<div style="font-size:0.9rem; background:var(--bg-surface-alt); padding:0.45rem 0.65rem; border-radius:8px;">${escapeHtml(task.note)}</div>` : ''}
+            <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">核對進度：${doneCount} / ${task.checks.length}</div>
+            <ul class="checklist">
+              ${task.checks.map((c, idx) => `
+                <li>
+                  <label class="check-item">
+                    <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleTaskCheck('${task.id}', ${idx})" />
+                    <span class="check-text ${c.done ? 'done' : ''}">${escapeHtml(c.text)}</span>
+                  </label>
+                </li>
+              `).join('')}
+            </ul>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-top:auto; padding-top:0.5rem; border-top:1px solid var(--border-color);">
+              <select class="select" style="width:auto; padding:0.25rem 0.5rem; font-size:0.85rem;" onchange="changeTaskStatus('${task.id}', this.value)">
+                <option value="待處理" ${task.status === '待處理' ? 'selected' : ''}>待處理</option>
+                <option value="進行中" ${task.status === '進行中' ? 'selected' : ''}>進行中</option>
+                <option value="已完成" ${task.status === '已完成' ? 'selected' : ''}>已完成</option>
+                <option value="異常暫停" ${task.status === '異常暫停' ? 'selected' : ''}>異常暫停</option>
+              </select>
+              <div style="display:flex; gap:0.3rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openTaskModal('${task.id}')">編輯</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="askDeleteTask('${task.id}')">刪除</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleTaskCheck(taskId, idx) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !task.checks[idx]) return;
+      task.checks[idx].done = !task.checks[idx].done;
+      saveState();
+      renderKanban();
+    }
+
+    function changeTaskStatus(taskId, newStatus) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.status = newStatus;
+      saveState();
+      renderKanban();
+      showToast(`已更新狀態為「${newStatus}」`);
+    }
+
+    function openTaskModal(taskId) {
+      editingTaskId = taskId;
+      if (taskId) {
+        const task = state.tasks.find(t => t.id === taskId);
+        document.getElementById('task-modal-heading').textContent = '編輯排程任務';
+        document.getElementById('t-code').value = task.code;
+        document.getElementById('t-owner').value = task.owner;
+        document.getElementById('t-status').value = task.status;
+        document.getElementById('t-note').value = task.note;
+        document.getElementById('t-checks').value = task.checks.map(c => c.text).join('\n');
+      } else {
+        document.getElementById('task-modal-heading').textContent = '新增排程任務';
+        document.getElementById('t-code').value = '';
+        document.getElementById('t-owner').value = '';
+        document.getElementById('t-status').value = '待處理';
+        document.getElementById('t-note').value = '';
+        document.getElementById('t-checks').value = state.steps.map(s => s.title).join('\n');
+      }
+      openModal('task-modal');
+    }
+
+    function saveTaskModal() {
+      const code = document.getElementById('t-code').value.trim();
+      if (!code) {
+        showToast('請輸入工單／任務編號');
+        return;
+      }
+      const owner = document.getElementById('t-owner').value.trim() || '未指定';
+      const status = document.getElementById('t-status').value;
+      const note = document.getElementById('t-note').value.trim();
+      const lines = document.getElementById('t-checks').value.split('\n').map(l => l.trim()).filter(Boolean);
+
+      if (editingTaskId) {
+        const task = state.tasks.find(t => t.id === editingTaskId);
+        const oldMap = new Map(task.checks.map(c => [c.text, c.done]));
+        task.code = code;
+        task.owner = owner;
+        task.status = status;
+        task.note = note;
+        task.checks = lines.map(text => ({ text, done: oldMap.get(text) || false }));
+      } else {
+        state.tasks.unshift({
+          id: 'task-' + Date.now(),
+          code,
+          owner,
+          status,
+          note,
+          checks: lines.map(text => ({ text, done: false }))
+        });
+      }
+      saveState();
+      renderKanban();
+      closeModal('task-modal');
+      showToast(editingTaskId ? '已更新排程任務' : '已新增排程任務');
+    }
+
+    function askDeleteTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      openConfirm(`確定要刪除排程任務「${task.code}」嗎？`, () => {
+        state.tasks = state.tasks.filter(t => t.id !== taskId);
+        saveState();
+        renderKanban();
+        showToast('已刪除排程任務');
+      });
+    }
+
+    function openConfirm(msg, onOk) {
+      document.getElementById('confirm-message').textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal('confirm-modal');
+        if (confirmCallback) confirmCallback();
+      };
+      openModal('confirm-modal');
+    }
+
+    function confirmResetDefault() {
+      openConfirm('確定要重設回預設 SOP 範本嗎？目前的自訂修改將會被覆蓋（建議先匯出 JSON 備份）。', () => {
+        const font = state.settings.fontSize;
+        const theme = state.settings.theme;
+        state = createDefaultState();
+        state.settings.fontSize = font;
+        state.settings.theme = theme;
+        saveState();
+        renderFlow();
+        renderKanban();
+        showToast('已重設為預設範本');
+      });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      downloadBlob(blob, `sop-workflow-backup-${dateStr}.json`);
+      showToast('已匯出 JSON 完整備份');
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('json-import-input').click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !parsed.settings || !Array.isArray(parsed.steps)) {
+            showToast('JSON 格式不符，請選擇正確的 SOP 備份檔');
+            return;
+          }
+          state = parsed;
+          if (!Array.isArray(state.sidebarCards)) state.sidebarCards = [];
+          if (!Array.isArray(state.tasks)) state.tasks = [];
+          setFontSize(state.settings.fontSize || '16px');
+          setTheme(state.settings.theme || 'warm');
+          saveState();
+          renderFlow();
+          renderKanban();
+          showToast('已成功還原 JSON 備份資料');
+        } catch (err) {
+          showToast('讀取 JSON 失敗：檔案內容格式錯誤');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      event.target.value = '';
+    }
+
+    function exportFlowMarkdown() {
+      const lines = [];
+      lines.push(`# ${state.settings.title}`);
+      if (state.settings.subtitle) lines.push(`> ${state.settings.subtitle}`);
+      lines.push('');
+      lines.push(`- **開始節點**：${state.settings.startLabel}`);
+      lines.push(`- **結束節點**：${state.settings.endLabel}`);
+      if (state.settings.loopEnabled && state.settings.loopText) {
+        lines.push(`- **循環機制**：${state.settings.loopText}`);
+      }
+      lines.push('');
+      lines.push('## 主流程步驟');
+      lines.push('');
+      state.steps.forEach((s, i) => {
+        lines.push(`### ${i + 1}. ${s.title}`);
+        if (s.subtitle) lines.push(`${s.subtitle}`);
+        lines.push('');
+        s.checks.forEach(c => {
+          lines.push(`- [${c.done ? 'x' : ' '}] ${c.text}`);
+        });
+        lines.push('');
+      });
+
+      if (state.sidebarCards.length > 0) {
+        lines.push('## 側邊重點與注意事項');
+        lines.push('');
+        state.sidebarCards.forEach(c => {
+          lines.push(`### ${c.title}`);
+          c.items.forEach(item => lines.push(`- ${item}`));
+          lines.push('');
+        });
+      }
+
+      if (state.settings.principle) {
+        lines.push('---');
+        lines.push(`**${state.settings.principle}**`);
+      }
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      downloadBlob(blob, 'sop-workflow.md');
+      showToast('已匯出 SOP 流程圖 Markdown (.md)');
+    }
+
+    function exportKanbanMarkdown() {
+      const lines = [];
+      lines.push(`# ${state.settings.title} — 排程與核對紀錄`);
+      lines.push('');
+      lines.push('| 工單編號 | 負責人／機台 | 狀態 | 核對進度 | 備註 |');
+      lines.push('| --- | --- | --- | --- | --- |');
+      state.tasks.forEach(t => {
+        const done = t.checks.filter(c => c.done).length;
+        lines.push(`| ${t.code} | ${t.owner} | ${t.status} | ${done}/${t.checks.length} | ${t.note || '-'} |`);
+      });
+      lines.push('');
+      lines.push('## 逐項核對明細');
+      lines.push('');
+      state.tasks.forEach(t => {
+        lines.push(`### ${t.code} (${t.status})`);
+        t.checks.forEach(c => {
+          lines.push(`- [${c.done ? 'x' : ' '}] ${c.text}`);
+        });
+        lines.push('');
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      downloadBlob(blob, 'sop-kanban-report.md');
+      showToast('已匯出排程看板 Markdown (.md)');
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const chars = Array.from(String(text || ''));
+      const lines = [];
+      let current = '';
+      for (const ch of chars) {
+        const test = current + ch;
+        if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.length ? lines : [''];
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function exportFlowPNG() {
+      const scale = 2;
+      const width = 1240;
+      const margin = 48;
+      const flowX = margin;
+      const flowW = 700;
+      const sideX = flowX + flowW + 36;
+      const sideW = width - sideX - margin;
+
+      const tmpCanvas = document.createElement('canvas');
+      const tctx = tmpCanvas.getContext('2d');
+      tctx.font = 'bold 20px "Microsoft JhengHei", sans-serif';
+
+      let flowY = 170 + 48 + 30;
+      const stepLayouts = state.steps.map((step, idx) => {
+        tctx.font = 'bold 20px "Microsoft JhengHei", sans-serif';
+        const titleLines = wrapCanvasText(tctx, `${idx + 1}. ${step.title}`, flowW - 48);
+        tctx.font = '15px "Microsoft JhengHei", sans-serif';
+        const subLines = step.subtitle ? wrapCanvasText(tctx, step.subtitle, flowW - 48) : [];
+        const checkLines = step.checks.map(c => wrapCanvasText(tctx, `${c.done ? '☑' : '☐'} ${c.text}`, flowW - 56));
+        let h = 24 + titleLines.length * 26 + (subLines.length ? subLines.length * 21 + 8 : 4);
+        checkLines.forEach(cl => { h += cl.length * 22 + 6; });
+        h += 18;
+        const y = flowY;
+        flowY += h + 32;
+        return { step, y, h, titleLines, subLines, checkLines };
+      });
+
+      if (state.settings.loopEnabled && state.settings.loopText) {
+        flowY += 66;
+      }
+      flowY += 56;
+
+      let sideY = 170;
+      const sideLayouts = state.sidebarCards.map(card => {
+        tctx.font = 'bold 18px "Microsoft JhengHei", sans-serif';
+        const titleLines = wrapCanvasText(tctx, card.title, sideW - 36);
+        tctx.font = '15px "Microsoft JhengHei", sans-serif';
+        const itemLines = card.items.map(it => wrapCanvasText(tctx, `• ${it}`, sideW - 36));
+        let h = 24 + titleLines.length * 24 + 8;
+        itemLines.forEach(il => { h += il.length * 21 + 6; });
+        h += 16;
+        const y = sideY;
+        sideY += h + 20;
+        return { card, y, h, titleLines, itemLines };
+      });
+
+      const contentBottom = Math.max(flowY, sideY);
+      const totalHeight = contentBottom + 110;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = totalHeight * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      const isDark = state.settings.theme === 'dark';
+      const bgPage = isDark ? '#0f172a' : (state.settings.theme === 'warm' ? '#faf3e0' : '#f1f5f9');
+      const bgCard = isDark ? '#1e293b' : '#ffffff';
+      const txtMain = isDark ? '#f8fafc' : '#1e293b';
+      const txtMuted = isDark ? '#cbd5e1' : '#475569';
+      const borderCol = isDark ? '#475569' : '#cbd5e1';
+
+      ctx.fillStyle = bgPage;
+      ctx.fillRect(0, 0, width, totalHeight);
+
+      ctx.fillStyle = bgCard;
+      roundRectPath(ctx, margin, 28, width - margin * 2, 108, 16);
+      ctx.fill();
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = txtMain;
+      ctx.font = 'bold 28px "Microsoft JhengHei", sans-serif';
+      ctx.fillText(state.settings.title, margin + 24, 72);
+      ctx.fillStyle = txtMuted;
+      ctx.font = '16px "Microsoft JhengHei", sans-serif';
+      ctx.fillText(state.settings.subtitle, margin + 24, 106);
+
+      const startY = 160;
+      ctx.fillStyle = isDark ? '#0c4a6e' : '#fef3c7';
+      roundRectPath(ctx, flowX + flowW / 2 - 170, startY, 340, 42, 21);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#b45309';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = txtMain;
+      ctx.font = 'bold 16px "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.settings.startLabel, flowX + flowW / 2, startY + 27);
+      ctx.textAlign = 'left';
+
+      function drawArrow(cx, y1, y2) {
+        ctx.strokeStyle = txtMuted;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, y1);
+        ctx.lineTo(cx, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, y2 - 7);
+        ctx.lineTo(cx, y2);
+        ctx.lineTo(cx + 6, y2 - 7);
+        ctx.stroke();
+      }
+
+      if (stepLayouts.length > 0) {
+        drawArrow(flowX + flowW / 2, startY + 42, stepLayouts[0].y - 4);
+      }
+
+      stepLayouts.forEach((lay, i) => {
+        const accent = COLOR_HEX[lay.step.color] || '#2563eb';
+        ctx.fillStyle = bgCard;
+        roundRectPath(ctx, flowX, lay.y, flowW, lay.h, 12);
+        ctx.fill();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        roundRectPath(ctx, flowX, lay.y, 8, lay.h, 4);
+        ctx.fill();
+
+        let cy = lay.y + 30;
+        ctx.fillStyle = txtMain;
+        ctx.font = 'bold 20px "Microsoft JhengHei", sans-serif';
+        lay.titleLines.forEach(line => {
+          ctx.fillText(line, flowX + 24, cy);
+          cy += 26;
+        });
+
+        if (lay.subLines.length) {
+          ctx.fillStyle = txtMuted;
+          ctx.font = '15px "Microsoft JhengHei", sans-serif';
+          lay.subLines.forEach(line => {
+            ctx.fillText(line, flowX + 24, cy);
+            cy += 21;
+          });
+          cy += 6;
+        } else {
+          cy += 4;
+        }
+
+        ctx.fillStyle = txtMain;
+        ctx.font = '15px "Microsoft JhengHei", sans-serif';
+        lay.checkLines.forEach(cl => {
+          cl.forEach(line => {
+            ctx.fillText(line, flowX + 28, cy);
+            cy += 22;
+          });
+          cy += 6;
+        });
+
+        if (i < stepLayouts.length - 1) {
+          drawArrow(flowX + flowW / 2, lay.y + lay.h, stepLayouts[i + 1].y - 4);
+        }
+      });
+
+      let bottomFlowY = stepLayouts.length ? stepLayouts[stepLayouts.length - 1].y + stepLayouts[stepLayouts.length - 1].h : startY + 42;
+      if (state.settings.loopEnabled && state.settings.loopText) {
+        const loopY = bottomFlowY + 18;
+        ctx.fillStyle = isDark ? '#0c4a6e' : '#fef3c7';
+        roundRectPath(ctx, flowX, loopY, flowW, 44, 10);
+        ctx.fill();
+        ctx.strokeStyle = isDark ? '#38bdf8' : '#b45309';
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = txtMain;
+        ctx.font = 'bold 15px "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('↻ ' + state.settings.loopText, flowX + flowW / 2, loopY + 27);
+        ctx.textAlign = 'left';
+        bottomFlowY = loopY + 44;
+      }
+
+      const endY = bottomFlowY + 22;
+      drawArrow(flowX + flowW / 2, bottomFlowY, endY - 4);
+      ctx.fillStyle = isDark ? '#0c4a6e' : '#fef3c7';
+      roundRectPath(ctx, flowX + flowW / 2 - 170, endY, 340, 42, 21);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#b45309';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = txtMain;
+      ctx.font = 'bold 16px "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.settings.endLabel, flowX + flowW / 2, endY + 27);
+      ctx.textAlign = 'left';
+
+      sideLayouts.forEach(lay => {
+        const accent = COLOR_HEX[lay.card.color] || '#d97706';
+        ctx.fillStyle = bgCard;
+        roundRectPath(ctx, sideX, lay.y, sideW, lay.h, 12);
+        ctx.fill();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        roundRectPath(ctx, sideX, lay.y, sideW, 6, 3);
+        ctx.fill();
+
+        let cy = lay.y + 30;
+        ctx.fillStyle = txtMain;
+        ctx.font = 'bold 18px "Microsoft JhengHei", sans-serif';
+        lay.titleLines.forEach(line => {
+          ctx.fillText(line, sideX + 18, cy);
+          cy += 24;
+        });
+        cy += 6;
+        ctx.font = '15px "Microsoft JhengHei", sans-serif';
+        lay.itemLines.forEach(il => {
+          il.forEach(line => {
+            ctx.fillText(line, sideX + 18, cy);
+            cy += 21;
+          });
+          cy += 6;
+        });
+      });
+
+      if (state.settings.principle) {
+        const py = totalHeight - 72;
+        ctx.fillStyle = bgCard;
+        roundRectPath(ctx, margin, py, width - margin * 2, 48, 12);
+        ctx.fill();
+        ctx.strokeStyle = isDark ? '#38bdf8' : '#b45309';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = txtMain;
+        ctx.font = 'bold 18px "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.settings.principle, width / 2, py + 30);
+        ctx.textAlign = 'left';
+      }
+
+      canvas.toBlob(blob => {
+        if (!blob) {
+          showToast('PNG 匯出失敗');
+          return;
+        }
+        downloadBlob(blob, 'sop-flowchart.png');
+        showToast('已匯出高解析流程圖 PNG');
+      }, 'image/png');
+    }
+
+    loadState();
+    setFontSize(state.settings.fontSize || '16px');
+    setTheme(state.settings.theme || 'warm');
+    renderFlow();
+    renderKanban();
+  </script>
+</body>
+</html>
