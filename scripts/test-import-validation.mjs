@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync('白山羊EX3.0-SOP 流程圖與作業看板工具.html', 'utf8');
+const RECOVERY_KEY = 'offline_eyecare_sop_builder_v1__recovery';
 
 function extractFunction(source, signature) {
   const start = source.indexOf(signature);
@@ -52,12 +53,12 @@ function createHarness(storageOverrides = {}) {
     shouldThrow: false,
     throwOnRecovery: false,
     throwOnPrimary: false,
-    getItem(key) { return key === RECOVERY_STORAGE_KEY ? this.recovery : this.value; },
+    getItem(key) { return key === RECOVERY_KEY ? this.recovery : this.value; },
     setItem(key, value) {
-      if (this.shouldThrow || (key === RECOVERY_STORAGE_KEY && this.throwOnRecovery) || (key !== RECOVERY_STORAGE_KEY && this.throwOnPrimary)) {
+      if (this.shouldThrow || (key === RECOVERY_KEY && this.throwOnRecovery) || (key !== RECOVERY_KEY && this.throwOnPrimary)) {
         throw new Error('QuotaExceededError');
       }
-      if (key === RECOVERY_STORAGE_KEY) this.recovery = value;
+      if (key === RECOVERY_KEY) this.recovery = value;
       else this.value = value;
     },
     ...storageOverrides
