@@ -15,7 +15,7 @@ const requiredIds = [
   'side-modal', 'task-modal', 'confirm-modal', 'toast'
 ];
 for (const id of requiredIds) {
-  if (!new RegExp('\\bid=["']' + id + '["']').test(html)) {
+  if (!html.includes('id="' + id + '"') && !html.includes("id='" + id + "'")) {
     errors.push('Required UI element is missing: #' + id);
   }
 }
@@ -24,7 +24,7 @@ if (!html.includes("const STORAGE_KEY = 'offline_eyecare_sop_builder_v1'")) {
   errors.push('Expected V1.0 storage key was not found.');
 }
 
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 if (scripts.length !== 1) errors.push('Expected exactly one inline JavaScript block; found ' + scripts.length + '.');
 for (let i = 0; i < scripts.length; i++) {
   try {
@@ -35,7 +35,7 @@ for (let i = 0; i < scripts.length; i++) {
 }
 
 if (errors.length) {
-  console.error(errors.map((error) => '- ' + error).join('\\n'));
+  console.error(errors.map((error) => '- ' + error).join('\n'));
   process.exit(1);
 }
 console.log('HTML baseline checks passed.');
