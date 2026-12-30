@@ -1300,25 +1300,157 @@
     let confirmCallback = null;
     let toastTimer = null;
 
+    const IMPORT_LIMITS = {
+      maxFileBytes: 2 * 1024 * 1024,
+      maxSteps: 300,
+      maxSidebarCards: 100,
+      maxTasks: 500,
+      maxChecksPerGroup: 200,
+      maxTotalChecks: 5000,
+      maxItemsPerCard: 100,
+      maxTextLength: 2000,
+      maxIdLength: 80
+    };
+
+    function validateAndNormalizeState(input) {
+      const fail = message => ({ ok: false, error: message });
+      const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+      const isText = (value, max, required = false) =>
+        typeof value === 'string' && value.length <= max && (!required || value.trim().length > 0);
+      const validId = value =>
+        typeof value === 'string' &&
+        value.length > 0 &&
+        value.length <= IMPORT_LIMITS.maxIdLength &&
+        /^[A-Za-z0-9_-]+$/.test(value);
+      const validColors = ['blue', 'emerald', 'amber', 'rose', 'violet', 'slate'];
+      const validIcons = ['clipboard', 'wrench', 'shield', 'check', 'box', 'flag'];
+      const validStatuses = ['待處理', '進行中', '已完成', '異常暫停'];
+      const validThemes = ['light', 'warm', 'dark'];
+      const validFontSizes = ['14px', '16px', '18px', '20px'];
+
+      if (!isRecord(input) || !isRecord(input.settings) || !Array.isArray(input.steps)) {
+        return fail('缺少必要的 settings 或 steps 資料');
+      }
+      if (input.steps.length > IMPORT_LIMITS.maxSteps) return fail('流程步驟數量超過限制');
+      if (input.sidebarCards !== undefined && !Array.isArray(input.sidebarCards)) return fail('sidebarCards 必須是陣列');
+      if (input.tasks !== undefined && !Array.isArray(input.tasks)) return fail('tasks 必須是陣列');
+      const cards = input.sidebarCards || [];
+      const tasks = input.tasks || [];
+      if (cards.length > IMPORT_LIMITS.maxSidebarCards) return fail('側邊卡片數量超過限制');
+      if (tasks.length > IMPORT_LIMITS.maxTasks) return fail('任務數量超過限制');
+
+      const defaults = createDefaultState();
+      const settings = { ...defaults.settings };
+      const settingTextLimits = {
+        title: 200, subtitle: 500, startLabel: 200, endLabel: 200,
+        loopText: 1000, principle: 1000
+      };
+      for (const [key, max] of Object.entries(settingTextLimits)) {
+        if (input.settings[key] !== undefined) {
+          if (!isText(input.settings[key], max, key === 'title' || key === 'startLabel' || key === 'endLabel')) {
+            return fail('設定欄位格式錯誤：' + key);
+          }
+          settings[key] = input.settings[key];
+        }
+      }
+      if (input.settings.loopEnabled !== undefined) {
+        if (typeof input.settings.loopEnabled !== 'boolean') return fail('loopEnabled 必須是布林值');
+        settings.loopEnabled = input.settings.loopEnabled;
+      }
+      if (input.settings.theme !== undefined) {
+        if (!validThemes.includes(input.settings.theme)) return fail('不支援的主題設定');
+        settings.theme = input.settings.theme;
+      }
+      if (input.settings.fontSize !== undefined) {
+        if (!validFontSizes.includes(input.settings.fontSize)) return fail('不支援的字級設定');
+        settings.fontSize = input.settings.fontSize;
+      }
+
+      const ids = new Set();
+      const registerId = id => {
+        if (!validId(id)) return false;
+        if (ids.has(id)) return false;
+        ids.add(id);
+        return true;
+      };
+      let totalChecks = 0;
+      const normalizeChecks = (checks, label) => {
+        if (!Array.isArray(checks)) return { error: label + ' 的 checks 必須是陣列' };
+        if (checks.length > IMPORT_LIMITS.maxChecksPerGroup) return { error: label + ' 的核對項目過多' };
+        totalChecks += checks.length;
+        if (totalChecks > IMPORT_LIMITS.maxTotalChecks) return { error: '核對項目總數超過限制' };
+        const normalized = [];
+        for (const check of checks) {
+          if (!isRecord(check) || !isText(check.text, IMPORT_LIMITS.maxTextLength, true)) {
+            return { error: label + ' 含有無效的核對項目文字' };
+          }
+          if (check.done !== undefined && typeof check.done !== 'boolean') {
+            return { error: label + ' 的核對狀態必須是布林值' };
+          }
+          normalized.push({ text: check.text, done: check.done === true });
+        }
+        return { value: normalized };
+      };
+
+      const steps = [];
+      for (const [index, step] of input.steps.entries()) {
+        const label = '步驟 ' + (index + 1);
+        if (!isRecord(step) || !registerId(step.id)) return fail(label + ' 的 ID 無效或重複');
+        if (!isText(step.title, 200, true) || !isText(step.subtitle ?? '', 500)) return fail(label + ' 的文字欄位無效');
+        if (!validColors.includes(step.color) || !validIcons.includes(step.icon)) return fail(label + ' 的顏色或圖示不支援');
+        const checks = normalizeChecks(step.checks, label);
+        if (checks.error) return fail(checks.error);
+        steps.push({ id: step.id, title: step.title, subtitle: step.subtitle || '', color: step.color, icon: step.icon, checks: checks.value });
+      }
+
+      const sidebarCards = [];
+      for (const [index, card] of cards.entries()) {
+        const label = '側邊卡片 ' + (index + 1);
+        if (!isRecord(card) || !registerId(card.id)) return fail(label + ' 的 ID 無效或重複');
+        if (!isText(card.title, 200, true) || !validColors.includes(card.color) || !Array.isArray(card.items)) return fail(label + ' 的欄位格式錯誤');
+        if (card.items.length > IMPORT_LIMITS.maxItemsPerCard) return fail(label + ' 的項目數量超過限制');
+        if (!card.items.every(item => isText(item, IMPORT_LIMITS.maxTextLength, true))) return fail(label + ' 含有無效項目文字');
+        sidebarCards.push({ id: card.id, title: card.title, color: card.color, items: [...card.items] });
+      }
+
+      const normalizedTasks = [];
+      for (const [index, task] of tasks.entries()) {
+        const label = '任務 ' + (index + 1);
+        if (!isRecord(task) || !registerId(task.id)) return fail(label + ' 的 ID 無效或重複');
+        if (!isText(task.code, 200, true) || !isText(task.owner ?? '', 200) || !isText(task.note ?? '', 1000)) return fail(label + ' 的文字欄位無效');
+        if (!validStatuses.includes(task.status)) return fail(label + ' 的狀態不支援');
+        const checks = normalizeChecks(task.checks, label);
+        if (checks.error) return fail(checks.error);
+        normalizedTasks.push({
+          id: task.id, code: task.code, owner: task.owner || '未指定',
+          status: task.status, note: task.note || '', checks: checks.value
+        });
+      }
+
+      return {
+        ok: true,
+        state: { settings, steps, sidebarCards, tasks: normalizedTasks }
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.settings && Array.isArray(parsed.steps)) {
-            state = parsed;
-            if (!Array.isArray(state.sidebarCards)) state.sidebarCards = [];
-            if (!Array.isArray(state.tasks)) state.tasks = [];
-          }
-        }
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const result = validateAndNormalizeState(parsed);
+        if (result.ok) state = result.state;
       } catch (e) {
+        // 保留預設資料；不覆寫可能可供人工救援的原始儲存內容。
       }
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
       } catch (e) {
+        return false;
       }
     }
 
@@ -1927,27 +2059,45 @@
     function handleImportJSON(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      if (file.size > IMPORT_LIMITS.maxFileBytes) {
+        showToast('匯入失敗：JSON 檔案不可超過 2 MB');
+        event.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (!parsed || !parsed.settings || !Array.isArray(parsed.steps)) {
-            showToast('JSON 格式不符，請選擇正確的 SOP 備份檔');
+          const validation = validateAndNormalizeState(parsed);
+          if (!validation.ok) {
+            showToast('匯入失敗：' + validation.error);
             return;
           }
-          state = parsed;
-          if (!Array.isArray(state.sidebarCards)) state.sidebarCards = [];
-          if (!Array.isArray(state.tasks)) state.tasks = [];
-          setFontSize(state.settings.fontSize || '16px');
-          setTheme(state.settings.theme || 'warm');
-          saveState();
+
+          const previousState = state;
+          state = validation.state;
+          if (!saveState()) {
+            state = previousState;
+            showToast('匯入失敗：瀏覽器儲存空間不足，原資料已保留');
+            return;
+          }
+
+          document.documentElement.style.setProperty('--base-font-size', state.settings.fontSize);
+          document.documentElement.setAttribute('data-theme', state.settings.theme);
+          document.querySelectorAll('[data-font]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-font') === state.settings.fontSize);
+          });
+          document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.settings.theme);
+          });
           renderFlow();
           renderKanban();
-          showToast('已成功還原 JSON 備份資料');
+          showToast('已成功還原並驗證 JSON 備份資料');
         } catch (err) {
           showToast('讀取 JSON 失敗：檔案內容格式錯誤');
         }
       };
+      reader.onerror = () => showToast('讀取 JSON 失敗：無法讀取檔案');
       reader.readAsText(file, 'utf-8');
       event.target.value = '';
     }
