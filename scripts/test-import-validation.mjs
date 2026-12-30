@@ -29,9 +29,11 @@ const sourceParts = [
   extractFunction(html, 'function createDefaultState()'),
   extractFunction(html, 'function validateAndNormalizeState(input)'),
   extractFunction(html, 'function parseAndValidateImport(rawText, fileSize)'),
+  'const RECOVERY_SNAPSHOT_VERSION = 2; const RECOVERY_SCHEMA_VERSION = 1;',
   extractFunction(html, 'function recoveryChecksum(value)'),
   extractFunction(html, 'function createRecoverySnapshot(value, timestamp = Date.now())'),
   extractFunction(html, 'function parseRecoverySnapshot(raw)'),
+  extractFunction(html, 'function prepareJSONExport(value)'),
   extractFunction(html, 'function escapeHtml(str)'),
   extractFunction(html, 'function loadState()'),
   extractFunction(html, 'function saveState()'),
@@ -75,6 +77,7 @@ function createHarness(storageOverrides = {}) {
     globalThis.save = saveState;
     globalThis.makeSnapshot = createRecoverySnapshot;
     globalThis.readSnapshot = parseRecoverySnapshot;
+    globalThis.prepareExport = prepareJSONExport;
     globalThis.setFont = setFontSize;
     globalThis.setThemeValue = setTheme;
   `, context);
@@ -331,4 +334,84 @@ test('saveState returns true on success and false on storage quota errors', () =
 
   storage.shouldThrow = true;
   assert.equal(context.save(), false);
+});
+
+
+test('JSON export validates and normalizes the complete state before serialization', () => {
+  const { context } = createHarness();
+  const valid = context.prepareExport(validLegacy());
+  assert.equal(valid.ok, true);
+  const parsed = JSON.parse(valid.json);
+  assert.equal(parsed.steps[0].title, '首件確認');
+  assert.equal(Array.isArray(parsed.sidebarCards), true);
+  assert.equal(Array.isArray(parsed.tasks), true);
+
+  const invalid = validLegacy();
+  invalid.steps[0].id = '<bad-id>';
+  const rejected = context.prepareExport(invalid);
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.json, undefined);
+});
+
+test('recovery snapshots use version 2 and validate their schema version', () => {
+  const { context } = createHarness();
+  const raw = context.makeSnapshot(validLegacy(), 1700000000000);
+  const envelope = JSON.parse(raw);
+  assert.equal(envelope.version, 2);
+  assert.equal(envelope.schemaVersion, 1);
+  assert.equal(context.readSnapshot(raw).ok, true);
+
+  envelope.schemaVersion = 99;
+  assert.equal(context.readSnapshot(JSON.stringify(envelope)).ok, false);
+});
+
+test('legacy version 1 recovery snapshots remain readable and migrate on recovery', () => {
+  const { context, storage } = createHarness();
+  const payload = JSON.stringify(validLegacy());
+  const legacy = JSON.stringify({
+    version: 1,
+    savedAt: 1700000000000,
+    payload,
+    checksum: ''
+  });
+  const legacyEnvelope = JSON.parse(legacy);
+  legacyEnvelope.checksum = vm.runInContext(
+    'recoveryChecksum(' + JSON.stringify(payload) + ')',
+    context
+  );
+  storage.value = '{damaged-primary';
+  storage.recovery = JSON.stringify(legacyEnvelope);
+
+  const parsed = context.readSnapshot(storage.recovery);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.version, 1);
+  assert.equal(parsed.migrated, true);
+
+  const loaded = context.load();
+  assert.equal(loaded.source, 'recovery');
+  assert.equal(loaded.migrated, true);
+  const upgraded = JSON.parse(storage.recovery);
+  assert.equal(upgraded.version, 2);
+  assert.equal(upgraded.schemaVersion, 1);
+  assert.equal(context.readSnapshot(storage.recovery).ok, true);
+  assert.equal(storage.value, '{damaged-primary');
+});
+
+test('failed legacy snapshot migration keeps the readable legacy recovery intact', () => {
+  const { context, storage } = createHarness();
+  const payload = JSON.stringify(validLegacy());
+  const checksum = vm.runInContext(
+    'recoveryChecksum(' + JSON.stringify(payload) + ')',
+    context
+  );
+  const legacyRaw = JSON.stringify({ version: 1, savedAt: 1700000000000, payload, checksum });
+  storage.value = '{damaged-primary';
+  storage.recovery = legacyRaw;
+  storage.throwOnRecovery = true;
+
+  const loaded = context.load();
+  assert.equal(loaded.source, 'recovery');
+  assert.equal(loaded.migrated, false);
+  assert.equal(storage.recovery, legacyRaw);
+  assert.equal(context.readState().steps[0].title, '首件確認');
 });
