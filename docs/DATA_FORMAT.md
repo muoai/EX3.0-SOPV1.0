@@ -43,11 +43,14 @@ JSON 匯出內容維持原本 state 物件格式，確保既有備份仍可匯�
 
 - 每次保存前，若主要資料存在且通過驗證，先將上一份有效資料寫入 recovery key，再更新主要資料。
 - 備援寫入失敗時，中止本次主要資料更新，避免在無備援情況下覆蓋最後一份有效資料。
-- 備援快照包含格式版本、保存時間、資料內容及 FNV-1a 校驗值。
+- 備援快照採用 envelope version 2，包含 schemaVersion 1、保存時間、資料內容及 FNV-1a 校驗值。
+- 讀取時仍接受 version 1 舊快照；資料驗證通過後可先復原，再嘗試升級寫回 version 2。升級寫入失敗不影響本次復原，舊快照保留供下次重試。
+- 不支援未知 envelope version 或 schemaVersion，避免以錯誤格式解讀備援資料。
 - 載入時優先採用有效主要資料；主要資料無效或不存在時，才驗證並採用備援快照。
 - 校驗值用於偵測意外損毀，不是密碼學簽章，也不能防止刻意竄改。
 - 第一次建立資料時尚無舊資料可備援；後續保存才會形成上一版快照。
-- JSON 匯出格式不變，仍可用原本匯入驗證器還原。
+- JSON 匯出前會重新執行完整 state 驗證與正規化；驗證失敗時停止下載，不輸出不完整或不合法備份。
+- JSON 匯出格式維持原本 state 物件，不加入備援 envelope 欄位，仍可用原本匯入驗證器還原。
 
 ## 自動化驗證
 
@@ -62,5 +65,6 @@ node --test scripts/test-import-validation.mjs
 
 ## 後續改善項目
 
-- [ ] 定義正式 JSON Schema 與 schema version。
-- [ ] 規劃 schema migration。
+- [x] 定義備援快照 envelope version 2 與 schemaVersion 1。
+- [x] 保留 version 1 舊備援快照讀取及自動升級相容路徑。
+- [ ] 未來 state 欄位結構若有破壞性變更，再定義正式 JSON Schema 與逐版 state migration。
